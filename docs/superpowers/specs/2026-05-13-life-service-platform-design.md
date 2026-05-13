@@ -37,16 +37,23 @@ backend/src/main/java/com/example/
 │   └── RedisConfig.java       # Redis 序列化配置
 ├── module/
 │   ├── user/                  # 用户模块
-│   │   ├── UserController.java
-│   │   ├── UserService.java
-│   │   ├── UserRepository.java (MyBatis-Plus)
-│   │   ├── User.java          # 实体
-│   │   └── dto/
-│   │       ├── LoginDTO.java
-│   │       ├── RegisterDTO.java
-│   │       └── UserVO.java
-│   ├── merchant/              # 商家模块 (v1)
-│   └── review/                # 评价模块 (v1)
+│   │   ├── controller/
+│   │   │   └── UserController.java
+│   │   ├── service/
+│   │   │   ├── UserService.java          # 接口
+│   │   │   └── impl/
+│   │   │       └── UserServiceImpl.java  # 实现类
+│   │   ├── mapper/
+│   │   │   └── UserMapper.java           # MyBatis-Plus Mapper
+│   │   ├── entity/
+│   │   │   └── User.java                 # 数据库实体
+│   │   ├── dto/
+│   │   │   ├── LoginDTO.java             # 登录请求参数
+│   │   │   └── RegisterDTO.java          # 注册请求参数
+│   │   └── vo/
+│   │       └── UserVO.java               # 返回给前端的视图对象
+│   ├── merchant/              # 商家模块 (v1.1)
+│   └── review/                # 评价模块 (v1.2)
 └── LifeServiceApplication.java
 ```
 
