@@ -2,13 +2,13 @@ package com.example;
 
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.example.common.RedisTokenUtil;
-import com.example.module.merchant.dto.MerchantCreateDTO;
-import com.example.module.merchant.mapper.CategoryMapper;
-import com.example.module.merchant.mapper.MerchantMapper;
-import com.example.module.merchant.service.MerchantService;
-import com.example.module.merchant.vo.CategoryVO;
-import com.example.module.merchant.vo.MerchantVO;
-import com.example.module.user.mapper.UserMapper;
+import com.example.dto.MerchantCreateDTO;
+import com.example.mapper.CategoryMapper;
+import com.example.mapper.MerchantMapper;
+import com.example.service.MerchantService;
+import com.example.vo.CategoryVO;
+import com.example.vo.MerchantVO;
+import com.example.mapper.UserMapper;
 import org.junit.jupiter.api.*;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -153,8 +153,8 @@ class MerchantServiceTest {
 
     // ========== 辅助方法 ==========
 
-    private com.example.module.merchant.entity.Category buildCategory(String name, int sortOrder) {
-        com.example.module.merchant.entity.Category c = new com.example.module.merchant.entity.Category();
+    private com.example.entity.Category buildCategory(String name, int sortOrder) {
+        com.example.entity.Category c = new com.example.entity.Category();
         c.setName(name);
         c.setSortOrder(sortOrder);
         return c;

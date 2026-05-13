@@ -2,9 +2,9 @@ package com.example;
 
 import com.example.common.BusinessException;
 import com.example.common.RedisTokenUtil;
-import com.example.module.booking.dto.BookingCreateDTO;
-import com.example.module.booking.service.BookingService;
-import com.example.module.booking.vo.BookingVO;
+import com.example.dto.BookingCreateDTO;
+import com.example.service.BookingService;
+import com.example.vo.BookingVO;
 import org.junit.jupiter.api.*;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -26,9 +26,9 @@ import static org.junit.jupiter.api.Assertions.*;
 class BookingServiceTest {
 
     @Autowired private BookingService bookingService;
-    @Autowired private com.example.module.merchant.service.MerchantService merchantService;
-    @Autowired private com.example.module.merchant.mapper.MerchantMapper merchantMapper;
-    @Autowired private com.example.module.merchant.mapper.CategoryMapper categoryMapper;
+    @Autowired private com.example.service.MerchantService merchantService;
+    @Autowired private com.example.mapper.MerchantMapper merchantMapper;
+    @Autowired private com.example.mapper.CategoryMapper categoryMapper;
     @MockBean private RedisTokenUtil redisTokenUtil;
 
     @DynamicPropertySource
@@ -42,11 +42,11 @@ class BookingServiceTest {
 
     @Test @Order(1) @DisplayName("准备——创建商家")
     void setUp() {
-        var cat = new com.example.module.merchant.entity.Category();
+        var cat = new com.example.entity.Category();
         cat.setName("测试"); cat.setSortOrder(1);
         categoryMapper.insert(cat);
 
-        var dto = new com.example.module.merchant.dto.MerchantCreateDTO();
+        var dto = new com.example.dto.MerchantCreateDTO();
         dto.setName("预约测试店"); dto.setCategoryId(1L); dto.setAddress("测试"); dto.setPhone("010-00001111");
         var vo = merchantService.create(dto, merchantOwnerId);
         var m = merchantMapper.selectById(vo.getId());

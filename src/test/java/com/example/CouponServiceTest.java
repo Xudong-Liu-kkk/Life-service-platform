@@ -2,15 +2,15 @@ package com.example;
 
 import com.example.common.BusinessException;
 import com.example.common.RedisTokenUtil;
-import com.example.module.coupon.dto.CouponCreateDTO;
-import com.example.module.coupon.service.CouponService;
-import com.example.module.coupon.vo.CouponVO;
-import com.example.module.merchant.dto.MerchantCreateDTO;
-import com.example.module.merchant.mapper.CategoryMapper;
-import com.example.module.merchant.mapper.MerchantMapper;
-import com.example.module.merchant.service.MerchantService;
-import com.example.module.user.dto.RegisterDTO;
-import com.example.module.user.service.UserService;
+import com.example.dto.CouponCreateDTO;
+import com.example.service.CouponService;
+import com.example.vo.CouponVO;
+import com.example.dto.MerchantCreateDTO;
+import com.example.mapper.CategoryMapper;
+import com.example.mapper.MerchantMapper;
+import com.example.service.MerchantService;
+import com.example.dto.RegisterDTO;
+import com.example.service.UserService;
 import org.junit.jupiter.api.*;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -56,7 +56,7 @@ class CouponServiceTest {
         testUserId = userService.register(r).getId();
 
         // 插入分类
-        com.example.module.merchant.entity.Category cat = new com.example.module.merchant.entity.Category();
+        com.example.entity.Category cat = new com.example.entity.Category();
         cat.setName("美食"); cat.setSortOrder(1);
         categoryMapper.insert(cat);
 
