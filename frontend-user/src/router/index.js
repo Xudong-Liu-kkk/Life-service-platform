@@ -6,13 +6,19 @@ const Register = () => import('../views/Register.vue')
 const Home = () => import('../views/Home.vue')
 const Profile = () => import('../views/Profile.vue')
 const MerchantDetail = () => import('../views/MerchantDetail.vue')
+const MerchantCreate = () => import('../views/MerchantCreate.vue')
+const MerchantEdit = () => import('../views/MerchantEdit.vue')
+const MyMerchants = () => import('../views/MyMerchants.vue')
 
 const routes = [
-  { path: '/login',          name: 'Login',          component: Login,          meta: { noAuth: true } },
-  { path: '/register',       name: 'Register',       component: Register,       meta: { noAuth: true } },
-  { path: '/',               name: 'Home',           component: Home },
-  { path: '/profile',        name: 'Profile',        component: Profile },
-  { path: '/merchant/:id',   name: 'MerchantDetail', component: MerchantDetail },
+  { path: '/login',              name: 'Login',           component: Login,           meta: { noAuth: true } },
+  { path: '/register',           name: 'Register',        component: Register,        meta: { noAuth: true } },
+  { path: '/',                   name: 'Home',            component: Home },
+  { path: '/profile',            name: 'Profile',         component: Profile },
+  { path: '/my/merchants',       name: 'MyMerchants',     component: MyMerchants },
+  { path: '/merchant/create',    name: 'MerchantCreate',  component: MerchantCreate },
+  { path: '/merchant/:id/edit',  name: 'MerchantEdit',    component: MerchantEdit },
+  { path: '/merchant/:id',       name: 'MerchantDetail',  component: MerchantDetail },
 ]
 
 const router = createRouter({
