@@ -1,0 +1,46 @@
+# ==================== 服务器 ====================
+server:
+  port: 8080
+
+# ==================== 数据库 ====================
+spring:
+  datasource:
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    url: jdbc:mysql://localhost:3306/life_service_platform?useUnicode=true&characterEncoding=utf8mb4&serverTimezone=Asia/Shanghai
+    username: root
+    password: root
+
+  # ==================== Redis ====================
+  data:
+    redis:
+      host: localhost
+      port: 6379
+      # password:  # 本地开发一般不设密码
+
+  # ==================== 文件上传 ====================
+  servlet:
+    multipart:
+      max-file-size: 10MB
+      max-request-size: 10MB
+
+# ==================== MyBatis-Plus ====================
+mybatis-plus:
+  mapper-locations: classpath*:/mapper/**/*.xml
+  global-config:
+    db-config:
+      id-type: auto                       # 主键自增
+      logic-delete-field: deleted         # 逻辑删除字段
+  configuration:
+    map-underscore-to-camel-case: true    # 驼峰转换
+    log-impl: org.apache.ibatis.logging.stdout.StdOutImpl  # 开发阶段打印SQL
+
+# ==================== JWT ====================
+jwt:
+  secret: YourSecretKeyForJWT-MustBeAtLeast256BitsLong-ChangeInProduction
+  access-token-expiration: 1800000        # 30分钟（毫秒）
+  refresh-token-expiration: 604800000     # 7天（毫秒）
+
+# ==================== 日志 ====================
+logging:
+  level:
+    com.example: debug

@@ -1,0 +1,89 @@
+package com.example.config;
+
+import com.example.common.JwtUtil;
+import io.jsonwebtoken.Claims;
+import jakarta.servlet.FilterChain;
+import jakarta.servlet.ServletException;
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Component;
+import org.springframework.util.StringUtils;
+import org.springframework.web.filter.OncePerRequestFilter;
+
+import java.io.IOException;
+
+/**
+ * JWT 认证过滤器——每个请求进入 Controller 前，校验 access_token 并注入当前用户信息
+ */
+@Component
+public class JwtAuthFilter extends OncePerRequestFilter {
+
+    /** 不需要认证就能访问的路径 */
+    private static final String[] WHITE_LIST = {
+            "/api/user/register",
+            "/api/user/login"
+    };
+
+    public static final String USER_ID_ATTR = "currentUserId";
+    public static final String USER_ROLE_ATTR = "currentUserRole";
+
+    @Autowired
+    private JwtUtil jwtUtil;
+
+    @Override
+    protected void doFilterInternal(HttpServletRequest request,
+                                    HttpServletResponse response,
+                                    FilterChain chain) throws ServletException, IOException {
+
+        String requestUri = request.getRequestURI();
+
+        // 白名单路径直接放行
+        if (isWhiteListed(requestUri)) {
+            chain.doFilter(request, response);
+            return;
+        }
+
+        // 从 Header 中取 token
+        String token = extractToken(request);
+        if (!StringUtils.hasText(token)) {
+            response.setStatus(401);
+            response.setContentType("application/json;charset=UTF-8");
+            response.getWriter().write("{\"code\":401,\"message\":\"请先登录\",\"data\":null}");
+            return;
+        }
+
+        // 校验 token
+        if (!jwtUtil.validateToken(token)) {
+            response.setStatus(401);
+            response.setContentType("application/json;charset=UTF-8");
+            response.getWriter().write("{\"code\":401,\"message\":\"登录已过期，请重新登录\",\"data\":null}");
+            return;
+        }
+
+        // 将用户信息存入 request attribute，Controller 中可以取用
+        Claims claims = jwtUtil.parseToken(token);
+        request.setAttribute(USER_ID_ATTR, claims.get("userId", Long.class));
+        request.setAttribute(USER_ROLE_ATTR, claims.get("role", Integer.class));
+
+        chain.doFilter(request, response);
+    }
+
+    /** 从 Authorization 头中提取 token（Bearer xxx） */
+    private String extractToken(HttpServletRequest request) {
+        String header = request.getHeader("Authorization");
+        if (StringUtils.hasText(header) && header.startsWith("Bearer ")) {
+            return header.substring(7);
+        }
+        return null;
+    }
+
+    private boolean isWhiteListed(String uri) {
+        for (String path : WHITE_LIST) {
+            if (uri.startsWith(path)) {
+                return true;
+            }
+        }
+        return false;
+    }
+}
