@@ -23,6 +23,7 @@
       <van-cell title="我的预约" icon="clock-o" is-link to="/my/bookings" />
       <van-cell title="我的收藏" icon="star-o" is-link to="/my/favorites" />
       <van-cell title="商家入驻" icon="add-o" is-link to="/merchant/create" />
+      <van-cell v-if="isAdmin" title="管理后台" icon="shield-o" is-link to="/admin" />
     </van-cell-group>
 
     <!-- 信息编辑 -->
@@ -68,6 +69,16 @@ const { userInfo } = userStore
 
 const loading = ref(false)
 const defaultAvatar = 'https://fastly.jsdelivr.net/npm/@vant/assets/cat.jpeg'
+
+// 判断是否管理员
+const isAdmin = ref(false)
+try {
+  const token = localStorage.getItem('accessToken')
+  if (token) {
+    const payload = JSON.parse(atob(token.split('.')[1]))
+    isAdmin.value = payload.role === 2
+  }
+} catch { /* ignore */ }
 
 const form = reactive({
   username: '',

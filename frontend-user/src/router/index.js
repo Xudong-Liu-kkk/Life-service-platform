@@ -12,6 +12,7 @@ const MyMerchants = () => import('../views/MyMerchants.vue')
 const MyCoupons = () => import('../views/MyCoupons.vue')
 const MyBookings = () => import('../views/MyBookings.vue')
 const MyFavorites = () => import('../views/MyFavorites.vue')
+const Admin = () => import('../views/Admin.vue')
 
 const routes = [
   { path: '/login',              name: 'Login',           component: Login,           meta: { noAuth: true } },
@@ -24,6 +25,7 @@ const routes = [
   { path: '/my/favorites',       name: 'MyFavorites',     component: MyFavorites },
   { path: '/merchant/create',    name: 'MerchantCreate',  component: MerchantCreate },
   { path: '/merchant/:id/edit',  name: 'MerchantEdit',    component: MerchantEdit },
+  { path: '/admin',              name: 'Admin',           component: Admin },
   { path: '/merchant/:id',       name: 'MerchantDetail',  component: MerchantDetail },
 ]
 
