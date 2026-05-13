@@ -1,79 +1,181 @@
 <template>
   <div class="page">
-    <div class="welcome">
-      <van-icon name="smile-o" size="48" color="#1989fa" />
-      <h2>欢迎回来</h2>
-      <p v-if="userInfo">{{ userInfo.username }}</p>
-      <p class="subtitle">商家列表和推荐内容即将上线</p>
+    <!-- 顶栏 -->
+    <van-nav-bar title="生活服务" fixed>
+      <template #right>
+        <van-icon name="user-o" size="20" @click="$router.push('/profile')" />
+      </template>
+    </van-nav-bar>
+
+    <!-- 搜索栏 -->
+    <div class="search-bar">
+      <van-search
+        v-model="keyword"
+        placeholder="搜索商家名称或地址"
+        shape="round"
+        @search="handleSearch"
+      />
     </div>
 
-    <div class="nav">
-      <van-cell title="个人中心" icon="user-o" is-link to="/profile" />
-      <van-cell title="退出登录" icon="revoke" @click="handleLogout" />
+    <!-- 分类标签 -->
+    <div class="category-tabs">
+      <van-tag
+        :type="!activeCategory ? 'primary' : 'default'"
+        size="medium"
+        @click="selectCategory(null)"
+      >全部</van-tag>
+      <van-tag
+        v-for="cat in categories"
+        :key="cat.id"
+        :type="activeCategory === cat.id ? 'primary' : 'default'"
+        size="medium"
+        @click="selectCategory(cat.id)"
+      >{{ cat.name }}</van-tag>
     </div>
+
+    <!-- 商家列表 -->
+    <van-pull-refresh v-model="refreshing" @refresh="onRefresh">
+      <van-list
+        v-model:loading="loading"
+        :finished="finished"
+        finished-text="没有更多了"
+        @load="loadMore"
+      >
+        <van-cell
+          v-for="item in merchants"
+          :key="item.id"
+          @click="$router.push(`/merchant/${item.id}`)"
+        >
+          <template #title>
+            <span class="merchant-name">{{ item.name }}</span>
+            <van-tag type="warning" size="mini" style="margin-left:6px">{{ item.categoryName }}</van-tag>
+          </template>
+          <template #label>
+            <div class="merchant-info">
+              <span>{{ item.address }}</span>
+            </div>
+          </template>
+          <template #icon>
+            <van-image
+              :src="item.coverImage || defaultCover"
+              width="64"
+              height="64"
+              fit="cover"
+              radius="6"
+              style="margin-right:12px"
+            />
+          </template>
+        </van-cell>
+      </van-list>
+    </van-pull-refresh>
   </div>
 </template>
 
 <script setup>
-import { onMounted } from 'vue'
-import { useRouter } from 'vue-router'
-import { showToast, showConfirmDialog } from 'vant'
-import { useUserStore } from '../stores/user'
+import { ref, onMounted } from 'vue'
+import { showToast } from 'vant'
+import { getCategoriesApi, getMerchantListApi } from '../api/merchant'
 
-const router = useRouter()
-const userStore = useUserStore()
-const { userInfo } = userStore
+const categories = ref([])
+const merchants = ref([])
+const activeCategory = ref(null)
+const keyword = ref('')
+const page = ref(1)
+const loading = ref(false)
+const finished = ref(false)
+const refreshing = ref(false)
+const defaultCover = 'https://fastly.jsdelivr.net/npm/@vant/assets/cat.jpeg'
 
 onMounted(async () => {
   try {
-    await userStore.fetchProfile()
-  } catch (err) {
-    // token 无效，跳登录
-    router.push('/login')
-  }
+    const res = await getCategoriesApi()
+    categories.value = res.data
+  } catch { /* 分类加载失败不影响列表 */ }
+  loadMerchants()
 })
 
-async function handleLogout() {
+function selectCategory(catId) {
+  if (activeCategory.value === catId) return
+  activeCategory.value = catId
+  resetAndReload()
+}
+
+function handleSearch() {
+  resetAndReload()
+}
+
+function resetAndReload() {
+  page.value = 1
+  merchants.value = []
+  finished.value = false
+  loadMerchants()
+}
+
+async function loadMerchants() {
+  if (loading.value || finished.value) return
+  loading.value = true
   try {
-    await showConfirmDialog({
-      title: '提示',
-      message: '确定要退出登录吗？'
+    const res = await getMerchantListApi({
+      page: page.value,
+      size: 10,
+      categoryId: activeCategory.value || undefined,
+      keyword: keyword.value || undefined
     })
-    userStore.logout()
-    showToast('已退出')
-    router.push('/login')
+    const data = res.data
+    merchants.value.push(...data.records)
+    if (data.records.length < 10 || page.value >= data.pages) {
+      finished.value = true
+    }
+    page.value++
   } catch {
-    // 用户取消
+    showToast('加载失败')
+  } finally {
+    loading.value = false
+    refreshing.value = false
   }
+}
+
+function onRefresh() {
+  refreshing.value = true
+  page.value = 1
+  merchants.value = []
+  finished.value = false
+  loadMerchants()
+}
+
+function loadMore() {
+  loadMerchants()
 }
 </script>
 
 <style scoped>
 .page {
-  min-height: 100vh;
   background: #f7f8fa;
+  min-height: 100vh;
+  padding-top: 46px;
 }
 
-.welcome {
-  text-align: center;
-  padding: 60px 20px 40px;
+.search-bar {
+  background: #fff;
+  padding: 0 16px;
 }
-.welcome h2 {
-  margin-top: 16px;
-  font-size: 22px;
-  color: #323233;
+
+.category-tabs {
+  padding: 10px 16px;
+  background: #fff;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
 }
-.welcome p {
-  margin-top: 8px;
-  font-size: 16px;
-  color: #646566;
+
+.merchant-name {
+  font-size: 15px;
+  font-weight: 500;
 }
-.welcome .subtitle {
+
+.merchant-info {
+  margin-top: 4px;
+  font-size: 12px;
   color: #999;
-  font-size: 14px;
-}
-
-.nav {
-  margin-top: 24px;
 }
 </style>

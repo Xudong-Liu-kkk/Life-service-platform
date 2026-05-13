@@ -22,7 +22,8 @@ public class JwtAuthFilter extends OncePerRequestFilter {
     /** 不需要认证就能访问的路径 */
     private static final String[] WHITE_LIST = {
             "/api/user/register",
-            "/api/user/login"
+            "/api/user/login",
+            "/api/merchant/categories"
     };
 
     public static final String USER_ID_ATTR = "currentUserId";
@@ -38,8 +39,8 @@ public class JwtAuthFilter extends OncePerRequestFilter {
 
         String requestUri = request.getRequestURI();
 
-        // 白名单路径直接放行
-        if (isWhiteListed(requestUri)) {
+        // 不需要认证的路径直接放行
+        if (!requiresAuth(requestUri, request.getMethod())) {
             chain.doFilter(request, response);
             return;
         }
@@ -85,5 +86,19 @@ public class JwtAuthFilter extends OncePerRequestFilter {
             }
         }
         return false;
+    }
+
+    /**
+     * 判断当前请求是否需要认证
+     */
+    private boolean requiresAuth(String uri, String method) {
+        if (isWhiteListed(uri)) {
+            return false;
+        }
+        // GET 请求的商家 API 公开（列表、详情）
+        if ("GET".equalsIgnoreCase(method) && uri.startsWith("/api/merchant")) {
+            return false;
+        }
+        return true;
     }
 }

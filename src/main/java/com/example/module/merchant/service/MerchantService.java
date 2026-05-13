@@ -1,0 +1,39 @@
+package com.example.module.merchant.service;
+
+import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
+import com.example.module.merchant.dto.MerchantCreateDTO;
+import com.example.module.merchant.vo.CategoryVO;
+import com.example.module.merchant.vo.MerchantVO;
+
+import java.util.List;
+
+/**
+ * 商家服务接口
+ */
+public interface MerchantService {
+
+    /**
+     * 商家入驻
+     */
+    MerchantVO create(MerchantCreateDTO dto, Long userId);
+
+    /**
+     * 商家列表（分页 + 分类筛选 + 关键词搜索）
+     */
+    Page<MerchantVO> list(int page, int size, Long categoryId, String keyword);
+
+    /**
+     * 商家详情
+     */
+    MerchantVO getDetail(Long id);
+
+    /**
+     * 修改商家信息
+     */
+    MerchantVO update(Long id, MerchantCreateDTO dto, Long userId);
+
+    /**
+     * 获取所有分类
+     */
+    List<CategoryVO> getAllCategories();
+}

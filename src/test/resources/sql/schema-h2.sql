@@ -11,3 +11,28 @@ CREATE TABLE IF NOT EXISTS user (
     UNIQUE (phone),
     UNIQUE (username)
 );
+
+CREATE TABLE IF NOT EXISTS category (
+    id          BIGINT       AUTO_INCREMENT PRIMARY KEY,
+    name        VARCHAR(50)  NOT NULL,
+    icon        VARCHAR(500) DEFAULT NULL,
+    sort_order  INT          NOT NULL DEFAULT 0,
+    created_at  TIMESTAMP    NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    updated_at  TIMESTAMP    NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE TABLE IF NOT EXISTS merchant (
+    id              BIGINT       AUTO_INCREMENT PRIMARY KEY,
+    name            VARCHAR(100) NOT NULL,
+    category_id     BIGINT       NOT NULL,
+    address         VARCHAR(300) NOT NULL,
+    phone           VARCHAR(20)  NOT NULL,
+    business_hours  VARCHAR(100) DEFAULT NULL,
+    description     TEXT         DEFAULT NULL,
+    cover_image     VARCHAR(500) DEFAULT NULL,
+    user_id         BIGINT       NOT NULL,
+    status          TINYINT      NOT NULL DEFAULT 0,
+    created_at      TIMESTAMP    NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    updated_at      TIMESTAMP    NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    INDEX idx_category_id (category_id)
+);
