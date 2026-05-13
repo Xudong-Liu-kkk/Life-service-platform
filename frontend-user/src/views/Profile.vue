@@ -21,6 +21,7 @@
       <van-cell title="我的商家" icon="shop-o" is-link to="/my/merchants" />
       <van-cell title="我的优惠券" icon="coupon-o" is-link to="/my/coupons" />
       <van-cell title="我的预约" icon="clock-o" is-link to="/my/bookings" />
+      <van-cell title="我的收藏" icon="star-o" is-link to="/my/favorites" />
       <van-cell title="商家入驻" icon="add-o" is-link to="/merchant/create" />
     </van-cell-group>
 

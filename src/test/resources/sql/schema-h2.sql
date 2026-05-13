@@ -101,3 +101,11 @@ CREATE TABLE IF NOT EXISTS booking (
     created_at    TIMESTAMP    NOT NULL DEFAULT CURRENT_TIMESTAMP,
     updated_at    TIMESTAMP    NOT NULL DEFAULT CURRENT_TIMESTAMP
 );
+
+CREATE TABLE IF NOT EXISTS favorite (
+    id          BIGINT   AUTO_INCREMENT PRIMARY KEY,
+    user_id     BIGINT   NOT NULL,
+    merchant_id BIGINT   NOT NULL,
+    created_at  TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    UNIQUE (user_id, merchant_id)
+);
