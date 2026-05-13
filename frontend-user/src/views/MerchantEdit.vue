@@ -6,13 +6,10 @@
       <van-cell-group inset>
         <van-field v-model="form.name" label="商家名称"
           :rules="[{ required: true, message: '请输入商家名称' }]" />
+
         <van-cell title="所属分类" is-link :value="selectedCategoryName || '请选择分类'"
-          :value-style="selectedCategoryName ? '' : 'color: #999'"
-          @click="showCategoryPicker = true" />
-        <van-popup v-model:show="showCategoryPicker" position="bottom" round>
-          <van-picker :columns="categories" value-key="name" title="选择分类"
-            @confirm="onCategoryConfirm" @cancel="showCategoryPicker = false" />
-        </van-popup>
+          :value-style="selectedCategoryName ? '' : 'color:#999'" @click="showPicker = true" />
+
         <van-field v-model="form.address" label="地址"
           :rules="[{ required: true, message: '请输入地址' }]" />
         <van-field v-model="form.phone" label="联系电话"
@@ -22,16 +19,15 @@
         <van-field v-model="form.description" label="商家简介" type="textarea" rows="3"
           maxlength="500" show-word-limit />
 
-        <van-cell title="封面图片" center>
-          <template #right-icon>
-            <van-uploader :after-read="handleCoverUpload" :max-count="1" preview-size="60"
-              :deletable="!!form.coverImage">
-              <template v-if="form.coverImage">
-                <van-image :src="form.coverImage" width="60" height="60" fit="cover" radius="4" />
-              </template>
-            </van-uploader>
-          </template>
-        </van-cell>
+        <!-- 封面上传 -->
+        <div class="upload-row">
+          <span class="upload-label">封面图片</span>
+          <van-uploader :after-read="handleCoverUpload" :max-count="1"
+            v-model="coverList" @delete="form.coverImage = ''" />
+        </div>
+        <div class="upload-preview" v-if="form.coverImage">
+          <van-image :src="form.coverImage" width="80" height="80" fit="cover" radius="6" />
+        </div>
       </van-cell-group>
 
       <div style="margin: 16px">
@@ -42,6 +38,15 @@
     </van-form>
 
     <van-skeleton v-else title :row="6" style="margin-top:30px" />
+
+    <!-- 分类选择面板 -->
+    <van-action-sheet v-model:show="showPicker" title="选择分类">
+      <div class="picker-content">
+        <div v-for="cat in categories" :key="cat.id"
+          class="picker-item" :class="{ active: form.categoryId === cat.id }"
+          @click="selectCategory(cat)">{{ cat.name }}</div>
+      </div>
+    </van-action-sheet>
   </div>
 </template>
 
@@ -55,9 +60,10 @@ import request from '../api/request'
 const route = useRoute()
 const router = useRouter()
 const loading = ref(false)
-const showCategoryPicker = ref(false)
+const showPicker = ref(false)
 const categories = ref([])
 const selectedCategoryName = ref('')
+const coverList = ref([])
 
 const form = reactive({
   name: '', categoryId: null, address: '', phone: '',
@@ -75,26 +81,24 @@ onMounted(async () => {
     form.address = m.address; form.phone = m.phone
     form.openingTime = m.openingTime || ''; form.closingTime = m.closingTime || ''
     form.description = m.description || ''; form.coverImage = m.coverImage || ''
-    categories.value = catRes.data
+    if (m.coverImage) coverList.value = [{ url: m.coverImage }]
+    categories.value = catRes.data || []
     const cat = catRes.data.find(c => c.id === m.categoryId)
     if (cat) selectedCategoryName.value = cat.name
   } catch { showToast('加载失败') }
 })
 
-function onCategoryConfirm({ selectedOptions }) {
-  const cat = selectedOptions[0]
+function selectCategory(cat) {
   form.categoryId = cat.id
   selectedCategoryName.value = cat.name
-  showCategoryPicker.value = false
+  showPicker.value = false
 }
 
 async function handleCoverUpload(file) {
   try {
     const fd = new FormData()
     fd.append('file', file.file)
-    const res = await request.post('/upload', fd, {
-      headers: { 'Content-Type': 'multipart/form-data' }
-    })
+    const res = await request.post('/upload', fd)
     form.coverImage = res.data.url
     showToast('上传成功')
   } catch { showToast('上传失败') }
@@ -117,13 +121,29 @@ async function handleSubmit() {
 <style scoped>
 .page { min-height:100vh; background:#f7f8fa; }
 .form { margin-top: 16px; }
-.upload-cell {
+.upload-row {
   display: flex;
   align-items: center;
-  justify-content: space-between;
   padding: 10px 16px;
   background: #fff;
   border-top: 1px solid #ebedf0;
 }
-.upload-label { font-size: 14px; color: #646566; }
+.upload-label { font-size: 14px; color: #646566; margin-right: 12px; }
+.upload-preview {
+  padding: 0 16px 12px;
+  background: #fff;
+}
+.picker-content {
+  padding: 12px 16px;
+  max-height: 60vh;
+  overflow-y: auto;
+}
+.picker-item {
+  padding: 14px 0;
+  border-bottom: 1px solid #f0f0f0;
+  font-size: 15px;
+  text-align: center;
+  cursor: pointer;
+}
+.picker-item.active { color: #1989fa; font-weight: 600; }
 </style>
