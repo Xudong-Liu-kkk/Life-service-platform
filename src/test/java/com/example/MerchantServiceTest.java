@@ -104,7 +104,7 @@ class MerchantServiceTest {
     void testListAll() {
         // 注意：创建的商家 status=0（待审核），列表只查 status=1
         // 所以这里直接验证分页框架工作正常即可
-        Page<MerchantVO> page = merchantService.list(1, 10, null, null);
+        Page<MerchantVO> page = merchantService.list(1, 10, null, null, "latest");
 
         assertNotNull(page);
         assertEquals(1, page.getCurrent());
@@ -114,7 +114,7 @@ class MerchantServiceTest {
     @Order(5)
     @DisplayName("商家列表——关键词搜索")
     void testListByKeyword() {
-        Page<MerchantVO> result = merchantService.list(1, 10, null, "测试");
+        Page<MerchantVO> result = merchantService.list(1, 10, null, "测试", "latest");
 
         assertNotNull(result);
     }

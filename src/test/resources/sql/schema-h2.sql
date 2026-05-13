@@ -48,3 +48,12 @@ CREATE TABLE IF NOT EXISTS review (
     updated_at   TIMESTAMP     NOT NULL DEFAULT CURRENT_TIMESTAMP,
     INDEX idx_merchant_id (merchant_id)
 );
+
+CREATE TABLE IF NOT EXISTS search_keyword (
+    id           BIGINT       AUTO_INCREMENT PRIMARY KEY,
+    keyword      VARCHAR(50)  NOT NULL,
+    search_count INT          NOT NULL DEFAULT 0,
+    created_at   TIMESTAMP    NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    updated_at   TIMESTAMP    NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    UNIQUE (keyword)
+);

@@ -18,9 +18,11 @@ public interface MerchantService {
     MerchantVO create(MerchantCreateDTO dto, Long userId);
 
     /**
-     * 商家列表（分页 + 分类筛选 + 关键词搜索）
+     * 商家列表（分页 + 分类筛选 + 关键词搜索 + 排序）
+     *
+     * @param sortBy 排序方式：latest（最新）/ popular（最热，评分高评价多）
      */
-    Page<MerchantVO> list(int page, int size, Long categoryId, String keyword);
+    Page<MerchantVO> list(int page, int size, Long categoryId, String keyword, String sortBy);
 
     /**
      * 商家详情

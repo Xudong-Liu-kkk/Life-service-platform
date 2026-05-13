@@ -23,7 +23,9 @@ public class JwtAuthFilter extends OncePerRequestFilter {
     private static final String[] WHITE_LIST = {
             "/api/user/register",
             "/api/user/login",
-            "/api/merchant/categories"
+            "/api/merchant/categories",
+            "/api/search/hot-keywords",
+            "/api/search/record"
     };
 
     public static final String USER_ID_ATTR = "currentUserId";

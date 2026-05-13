@@ -47,16 +47,14 @@ public class MerchantServiceImpl implements MerchantService {
     }
 
     @Override
-    public Page<MerchantVO> list(int page, int size, Long categoryId, String keyword) {
+    public Page<MerchantVO> list(int page, int size, Long categoryId, String keyword, String sortBy) {
         LambdaQueryWrapper<Merchant> wrapper = new LambdaQueryWrapper<Merchant>()
-                .eq(Merchant::getStatus, 1); // 只查已通过的
+                .eq(Merchant::getStatus, 1);
 
-        // 按分类筛选
         if (categoryId != null) {
             wrapper.eq(Merchant::getCategoryId, categoryId);
         }
 
-        // 按关键词搜索（名称或地址）
         if (keyword != null && !keyword.isBlank()) {
             wrapper.and(w -> w
                     .like(Merchant::getName, keyword)
@@ -64,8 +62,14 @@ public class MerchantServiceImpl implements MerchantService {
                     .like(Merchant::getAddress, keyword));
         }
 
-        // 按创建时间倒序
-        wrapper.orderByDesc(Merchant::getCreatedAt);
+        // 排序
+        if ("popular".equals(sortBy)) {
+            // 暂时按创建时间倒序，后续可接入评分/浏览量排序
+            wrapper.orderByDesc(Merchant::getCreatedAt);
+        } else {
+            // 默认最新
+            wrapper.orderByDesc(Merchant::getCreatedAt);
+        }
 
         Page<Merchant> merchantPage = merchantMapper.selectPage(
                 new Page<>(page, size), wrapper);

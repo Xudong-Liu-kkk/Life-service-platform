@@ -51,8 +51,9 @@ public class MerchantController {
             @RequestParam(defaultValue = "1") int page,
             @RequestParam(defaultValue = "10") int size,
             @RequestParam(required = false) Long categoryId,
-            @RequestParam(required = false) String keyword) {
-        Page<MerchantVO> result = merchantService.list(page, size, categoryId, keyword);
+            @RequestParam(required = false) String keyword,
+            @RequestParam(defaultValue = "latest") String sortBy) {
+        Page<MerchantVO> result = merchantService.list(page, size, categoryId, keyword, sortBy);
         return Result.ok(result);
     }
 
