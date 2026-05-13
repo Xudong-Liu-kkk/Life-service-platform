@@ -1,0 +1,58 @@
+package com.example.module.coupon.controller;
+
+import com.example.common.Result;
+import com.example.config.JwtAuthFilter;
+import com.example.module.coupon.dto.CouponCreateDTO;
+import com.example.module.coupon.service.CouponService;
+import com.example.module.coupon.vo.CouponVO;
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.validation.Valid;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.web.bind.annotation.*;
+
+import java.util.List;
+
+@RestController
+@RequestMapping("/api/coupon")
+public class CouponController {
+
+    @Autowired
+    private CouponService couponService;
+
+    /** 商家创建优惠券 */
+    @PostMapping
+    public Result<CouponVO> create(@Valid @RequestBody CouponCreateDTO dto,
+                                   HttpServletRequest request) {
+        Long userId = (Long) request.getAttribute(JwtAuthFilter.USER_ID_ATTR);
+        return Result.ok("创建成功", couponService.create(dto, userId));
+    }
+
+    /** 商家优惠券列表（公开） */
+    @GetMapping
+    public Result<List<CouponVO>> listByMerchant(@RequestParam Long merchantId) {
+        return Result.ok(couponService.listByMerchant(merchantId));
+    }
+
+    /** 用户领取优惠券 */
+    @PostMapping("/{id}/claim")
+    public Result<?> claim(@PathVariable Long id, HttpServletRequest request) {
+        Long userId = (Long) request.getAttribute(JwtAuthFilter.USER_ID_ATTR);
+        couponService.claim(id, userId);
+        return Result.ok("领取成功");
+    }
+
+    /** 我的优惠券 */
+    @GetMapping("/my")
+    public Result<List<CouponVO>> listMyCoupons(HttpServletRequest request) {
+        Long userId = (Long) request.getAttribute(JwtAuthFilter.USER_ID_ATTR);
+        return Result.ok(couponService.listMyCoupons(userId));
+    }
+
+    /** 删除优惠券 */
+    @DeleteMapping("/{id}")
+    public Result<?> delete(@PathVariable Long id, HttpServletRequest request) {
+        Long userId = (Long) request.getAttribute(JwtAuthFilter.USER_ID_ATTR);
+        couponService.delete(id, userId);
+        return Result.ok("删除成功");
+    }
+}

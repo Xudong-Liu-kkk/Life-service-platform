@@ -23,6 +23,24 @@
       <p>{{ merchant.description }}</p>
     </div>
 
+    <!-- ===== 优惠券 ===== -->
+    <div class="coupon-section" v-if="coupons.length > 0">
+      <h3>优惠券</h3>
+      <div class="coupon-list">
+        <div v-for="c in coupons" :key="c.id" class="coupon-item">
+          <div>
+            <span class="coupon-v">
+              <template v-if="c.type === 2">{{ c.discountValue }}折</template>
+              <template v-else>&yen;{{ c.discountValue }}</template>
+            </span>
+            <span style="font-size:14px;font-weight:500;margin-left:8px">{{ c.title }}</span>
+            <span v-if="c.type === 1 && c.threshold > 0" style="color:#999;font-size:12px"> 满{{ c.threshold }}减{{ c.discountValue }}</span>
+          </div>
+          <van-button size="small" type="danger" @click="handleClaim(c.id)">立即领取</van-button>
+        </div>
+      </div>
+    </div>
+
     <!-- ===== 发表评价 ===== -->
     <div class="review-form">
       <h3>写评价</h3>
@@ -90,10 +108,12 @@ import { useRoute } from 'vue-router'
 import { showToast, showConfirmDialog } from 'vant'
 import { getMerchantDetailApi } from '../api/merchant'
 import { getReviewListApi, createReviewApi, deleteReviewApi } from '../api/review'
+import { getCouponListApi, claimCouponApi } from '../api/coupon'
 
 const route = useRoute()
 const merchant = ref({})
 const reviews = ref([])
+const coupons = ref([])
 const loading = ref(false)
 const submitting = ref(false)
 const total = ref(0)
@@ -119,11 +139,27 @@ onMounted(async () => {
         currentUserId.value = payload.userId
       }
     } catch { /* ignore */ }
+    loadCoupons()
     loadReviews()
   } catch {
     showToast('加载失败')
   }
 })
+
+async function loadCoupons() {
+  try {
+    const res = await getCouponListApi(route.params.id)
+    coupons.value = res.data
+  } catch { /* ignore */ }
+}
+
+async function handleClaim(couponId) {
+  try {
+    await claimCouponApi(couponId)
+    showToast('领取成功')
+    loadCoupons()
+  } catch (err) { showToast(err.message || '领取失败') }
+}
 
 async function loadReviews() {
   if (loading.value) return
@@ -275,4 +311,19 @@ async function handleDelete(reviewId) {
   font-size: 12px;
   color: #999;
 }
+
+.coupon-section {
+  margin-top: 12px;
+  padding: 16px;
+  background: #fff;
+}
+.coupon-section h3 { font-size:16px; margin-bottom:12px; }
+.coupon-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 10px 0;
+  border-bottom: 1px solid #f0f0f0;
+}
+.coupon-v { color:#ee0a24; font-size:18px; font-weight:700; }
 </style>

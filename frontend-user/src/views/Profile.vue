@@ -19,6 +19,7 @@
     <!-- 功能入口 -->
     <van-cell-group inset style="margin-bottom:12px">
       <van-cell title="我的商家" icon="shop-o" is-link to="/my/merchants" />
+      <van-cell title="我的优惠券" icon="coupon-o" is-link to="/my/coupons" />
       <van-cell title="商家入驻" icon="add-o" is-link to="/merchant/create" />
     </van-cell-group>
 

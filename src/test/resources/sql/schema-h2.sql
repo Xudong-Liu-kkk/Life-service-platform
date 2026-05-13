@@ -57,3 +57,33 @@ CREATE TABLE IF NOT EXISTS search_keyword (
     updated_at   TIMESTAMP    NOT NULL DEFAULT CURRENT_TIMESTAMP,
     UNIQUE (keyword)
 );
+
+CREATE TABLE IF NOT EXISTS coupon (
+    id             BIGINT        AUTO_INCREMENT PRIMARY KEY,
+    merchant_id    BIGINT        NOT NULL,
+    title          VARCHAR(100)  NOT NULL,
+    type           TINYINT       NOT NULL,
+    discount_value DECIMAL(10,2) NOT NULL,
+    threshold      DECIMAL(10,2) DEFAULT 0,
+    original_price DECIMAL(10,2) DEFAULT NULL,
+    total_qty      INT           NOT NULL DEFAULT -1,
+    sold_qty       INT           NOT NULL DEFAULT 0,
+    start_time     TIMESTAMP     NOT NULL,
+    end_time       TIMESTAMP     NOT NULL,
+    status         TINYINT       NOT NULL DEFAULT 0,
+    description    TEXT          DEFAULT NULL,
+    created_at     TIMESTAMP     NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    updated_at     TIMESTAMP     NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE TABLE IF NOT EXISTS user_coupon (
+    id          BIGINT       AUTO_INCREMENT PRIMARY KEY,
+    user_id     BIGINT       NOT NULL,
+    coupon_id   BIGINT       NOT NULL,
+    status      TINYINT      NOT NULL DEFAULT 0,
+    code        VARCHAR(32)  NOT NULL,
+    created_at  TIMESTAMP    NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    used_at     TIMESTAMP    DEFAULT NULL,
+    updated_at  TIMESTAMP    NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    UNIQUE (code)
+);
