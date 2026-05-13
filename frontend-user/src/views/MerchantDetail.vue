@@ -23,6 +23,27 @@
       <p>{{ merchant.description }}</p>
     </div>
 
+    <!-- ===== 预约按钮 ===== -->
+    <div class="booking-bar">
+      <van-button type="primary" block round @click="showBookingPopup = true">立即预约</van-button>
+    </div>
+    <van-popup v-model:show="showBookingPopup" position="bottom" round :style="{ padding: '20px' }">
+      <h3 style="margin-bottom:16px">预约 {{ merchant.name }}</h3>
+      <van-form @submit="handleBooking">
+        <van-field v-model="bookingForm.contactName" label="联系人" placeholder="请输入姓名"
+          :rules="[{ required: true }]" />
+        <van-field v-model="bookingForm.contactPhone" label="手机号" placeholder="请输入手机号"
+          type="tel" :rules="[{ required: true }]" />
+        <van-field v-model="bookingForm.guestCount" label="人数" type="digit"
+          :rules="[{ required: true }]" />
+        <van-field v-model="bookingForm.bookingTime" label="预约时间" type="datetime-local"
+          :rules="[{ required: true }]" />
+        <van-field v-model="bookingForm.remark" label="备注" placeholder="如有特殊需求请注明" />
+        <van-button type="primary" block round native-type="submit" :loading="bookingSubmitting"
+          style="margin-top:12px">提交预约</van-button>
+      </van-form>
+    </van-popup>
+
     <!-- ===== 优惠券 ===== -->
     <div class="coupon-section" v-if="coupons.length > 0">
       <h3>优惠券</h3>
@@ -109,11 +130,22 @@ import { showToast, showConfirmDialog } from 'vant'
 import { getMerchantDetailApi } from '../api/merchant'
 import { getReviewListApi, createReviewApi, deleteReviewApi } from '../api/review'
 import { getCouponListApi, claimCouponApi } from '../api/coupon'
+import { createBookingApi } from '../api/booking'
 
 const route = useRoute()
 const merchant = ref({})
 const reviews = ref([])
 const coupons = ref([])
+const showBookingPopup = ref(false)
+const bookingSubmitting = ref(false)
+
+const bookingForm = reactive({
+  contactName: '',
+  contactPhone: '',
+  guestCount: 2,
+  bookingTime: '',
+  remark: ''
+})
 const loading = ref(false)
 const submitting = ref(false)
 const total = ref(0)
@@ -159,6 +191,23 @@ async function handleClaim(couponId) {
     showToast('领取成功')
     loadCoupons()
   } catch (err) { showToast(err.message || '领取失败') }
+}
+
+async function handleBooking() {
+  bookingSubmitting.value = true
+  try {
+    await createBookingApi({
+      merchantId: parseInt(route.params.id),
+      contactName: bookingForm.contactName,
+      contactPhone: bookingForm.contactPhone,
+      guestCount: parseInt(bookingForm.guestCount),
+      bookingTime: bookingForm.bookingTime,
+      remark: bookingForm.remark
+    })
+    showToast('预约成功，等待商家确认')
+    showBookingPopup.value = false
+  } catch (err) { showToast(err.message || '预约失败') }
+  finally { bookingSubmitting.value = false }
 }
 
 async function loadReviews() {
@@ -310,6 +359,10 @@ async function handleDelete(reviewId) {
 .review-time {
   font-size: 12px;
   color: #999;
+}
+
+.booking-bar {
+  margin: 12px 16px;
 }
 
 .coupon-section {

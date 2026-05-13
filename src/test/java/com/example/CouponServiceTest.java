@@ -15,7 +15,10 @@ import org.junit.jupiter.api.*;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.mock.mockito.MockBean;
+import org.springframework.test.annotation.DirtiesContext;
 import org.springframework.test.context.ActiveProfiles;
+import org.springframework.test.context.DynamicPropertyRegistry;
+import org.springframework.test.context.DynamicPropertySource;
 
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
@@ -25,6 +28,7 @@ import static org.junit.jupiter.api.Assertions.*;
 
 @SpringBootTest
 @ActiveProfiles("test")
+@DirtiesContext(classMode = DirtiesContext.ClassMode.AFTER_CLASS)
 @TestMethodOrder(MethodOrderer.OrderAnnotation.class)
 class CouponServiceTest {
 
@@ -35,6 +39,12 @@ class CouponServiceTest {
     @Autowired private CategoryMapper categoryMapper;
 
     @MockBean private RedisTokenUtil redisTokenUtil;
+
+    @DynamicPropertySource
+    static void overrideDb(DynamicPropertyRegistry registry) {
+        registry.add("spring.datasource.url", () ->
+                "jdbc:h2:mem:testdb_coupon;MODE=MySQL;DB_CLOSE_DELAY=-1;NON_KEYWORDS=USER");
+    }
 
     private static Long testUserId;
     private static Long testMerchantId;

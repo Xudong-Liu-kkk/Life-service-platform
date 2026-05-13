@@ -87,3 +87,17 @@ CREATE TABLE IF NOT EXISTS user_coupon (
     updated_at  TIMESTAMP    NOT NULL DEFAULT CURRENT_TIMESTAMP,
     UNIQUE (code)
 );
+
+CREATE TABLE IF NOT EXISTS booking (
+    id            BIGINT       AUTO_INCREMENT PRIMARY KEY,
+    merchant_id   BIGINT       NOT NULL,
+    user_id       BIGINT       NOT NULL,
+    booking_time  TIMESTAMP    NOT NULL,
+    guest_count   INT          NOT NULL DEFAULT 1,
+    contact_name  VARCHAR(50)  NOT NULL,
+    contact_phone VARCHAR(20)  NOT NULL,
+    remark        VARCHAR(500) DEFAULT NULL,
+    status        TINYINT      NOT NULL DEFAULT 0,
+    created_at    TIMESTAMP    NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    updated_at    TIMESTAMP    NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
