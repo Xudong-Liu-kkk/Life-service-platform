@@ -23,35 +23,170 @@
       <p>{{ merchant.description }}</p>
     </div>
 
+    <!-- ===== 发表评价 ===== -->
+    <div class="review-form">
+      <h3>写评价</h3>
+      <div class="rating-row">
+        <span>评分：</span>
+        <van-rate v-model="form.rating" :size="20" />
+        <span class="rating-text">{{ form.rating }} 星</span>
+      </div>
+      <van-field
+        v-model="form.content"
+        type="textarea"
+        rows="3"
+        placeholder="分享你的体验..."
+        maxlength="500"
+        show-word-limit
+      />
+      <van-button type="primary" block round :loading="submitting" @click="handleSubmit" style="margin-top:12px">
+        发表评价
+      </van-button>
+    </div>
+
+    <!-- ===== 评价列表 ===== -->
+    <div class="review-list">
+      <h3>用户评价（{{ total }}）</h3>
+
+      <div v-if="reviews.length === 0 && !loading" class="empty">
+        <p>暂无评价，快来第一个评价吧</p>
+      </div>
+
+      <div v-for="item in reviews" :key="item.id" class="review-item">
+        <div class="review-header">
+          <div>
+            <span class="review-user">{{ item.userName }}</span>
+            <van-rate v-model="item.rating" :size="12" readonly />
+          </div>
+          <van-icon
+            v-if="item.userId == currentUserId"
+            name="delete-o"
+            color="#999"
+            @click="handleDelete(item.id)"
+          />
+        </div>
+        <p class="review-content" v-if="item.content">{{ item.content }}</p>
+        <span class="review-time">{{ item.createdAt?.substring(0, 10) }}</span>
+      </div>
+
+      <van-button
+        v-if="hasMore"
+        type="default"
+        block
+        :loading="loading"
+        @click="loadReviews"
+        style="margin-top:8px"
+      >加载更多</van-button>
+    </div>
+
     <!-- 加载中 -->
     <van-skeleton v-if="!merchant.id" title avatar :row="4" style="margin-top:30px" />
   </div>
 </template>
 
 <script setup>
-import { ref, onMounted } from 'vue'
+import { ref, reactive, onMounted } from 'vue'
 import { useRoute } from 'vue-router'
-import { showToast } from 'vant'
+import { showToast, showConfirmDialog } from 'vant'
 import { getMerchantDetailApi } from '../api/merchant'
+import { getReviewListApi, createReviewApi, deleteReviewApi } from '../api/review'
 
 const route = useRoute()
 const merchant = ref({})
+const reviews = ref([])
+const loading = ref(false)
+const submitting = ref(false)
+const total = ref(0)
+const page = ref(1)
+const hasMore = ref(false)
+const currentUserId = ref(0)
 const defaultCover = 'https://fastly.jsdelivr.net/npm/@vant/assets/cat.jpeg'
+
+const form = reactive({
+  rating: 5,
+  content: ''
+})
 
 onMounted(async () => {
   try {
     const res = await getMerchantDetailApi(route.params.id)
     merchant.value = res.data
+    // 从 localStorage 简单获取 userId（access_token 的 payload 里的 userId）
+    try {
+      const token = localStorage.getItem('accessToken')
+      if (token) {
+        const payload = JSON.parse(atob(token.split('.')[1]))
+        currentUserId.value = payload.userId
+      }
+    } catch { /* ignore */ }
+    loadReviews()
   } catch {
     showToast('加载失败')
   }
 })
+
+async function loadReviews() {
+  if (loading.value) return
+  loading.value = true
+  try {
+    const res = await getReviewListApi({
+      merchantId: route.params.id,
+      page: page.value,
+      size: 10
+    })
+    reviews.value.push(...res.data.records)
+    total.value = res.data.total
+    hasMore.value = res.data.records.length >= 10
+    page.value++
+  } catch {
+    showToast('加载评价失败')
+  } finally {
+    loading.value = false
+  }
+}
+
+async function handleSubmit() {
+  if (form.rating < 1) { showToast('请打分'); return }
+  submitting.value = true
+  try {
+    const res = await createReviewApi({
+      merchantId: parseInt(route.params.id),
+      rating: form.rating,
+      content: form.content
+    })
+    reviews.value.unshift(res.data)
+    total.value++
+    form.content = ''
+    form.rating = 5
+    showToast('评价成功')
+  } catch (err) {
+    showToast(err.message || '评价失败')
+  } finally {
+    submitting.value = false
+  }
+}
+
+async function handleDelete(reviewId) {
+  try {
+    await showConfirmDialog({ title: '提示', message: '确定删除此评价？' })
+  } catch { return }
+
+  try {
+    await deleteReviewApi(reviewId)
+    reviews.value = reviews.value.filter(r => r.id !== reviewId)
+    total.value--
+    showToast('已删除')
+  } catch (err) {
+    showToast(err.message || '删除失败')
+  }
+}
 </script>
 
 <style scoped>
 .page {
   min-height: 100vh;
   background: #f7f8fa;
+  padding-bottom: 40px;
 }
 
 .section {
@@ -76,5 +211,68 @@ onMounted(async () => {
   font-size: 14px;
   color: #666;
   line-height: 1.7;
+}
+
+/* 评价表单 */
+.review-form {
+  margin-top: 12px;
+  padding: 16px;
+  background: #fff;
+}
+.review-form h3 {
+  font-size: 16px;
+  margin-bottom: 12px;
+}
+.rating-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+.rating-text {
+  font-size: 13px;
+  color: #999;
+}
+
+/* 评价列表 */
+.review-list {
+  margin-top: 12px;
+  padding: 16px;
+  background: #fff;
+}
+.review-list h3 {
+  font-size: 16px;
+  margin-bottom: 12px;
+}
+.empty {
+  text-align: center;
+  padding: 30px;
+  color: #999;
+}
+.review-item {
+  padding: 12px 0;
+  border-bottom: 1px solid #f0f0f0;
+}
+.review-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 6px;
+}
+.review-user {
+  font-size: 14px;
+  font-weight: 500;
+  color: #1989fa;
+  margin-right: 8px;
+}
+.review-content {
+  font-size: 14px;
+  color: #333;
+  line-height: 1.6;
+  margin-bottom: 4px;
+}
+.review-time {
+  font-size: 12px;
+  color: #999;
 }
 </style>

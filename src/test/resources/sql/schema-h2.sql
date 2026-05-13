@@ -36,3 +36,15 @@ CREATE TABLE IF NOT EXISTS merchant (
     updated_at      TIMESTAMP    NOT NULL DEFAULT CURRENT_TIMESTAMP,
     INDEX idx_category_id (category_id)
 );
+
+CREATE TABLE IF NOT EXISTS review (
+    id           BIGINT        AUTO_INCREMENT PRIMARY KEY,
+    user_id      BIGINT        NOT NULL,
+    merchant_id  BIGINT        NOT NULL,
+    rating       TINYINT       NOT NULL,
+    content      TEXT          DEFAULT NULL,
+    images       VARCHAR(2000) DEFAULT NULL,
+    created_at   TIMESTAMP     NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    updated_at   TIMESTAMP     NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    INDEX idx_merchant_id (merchant_id)
+);

@@ -95,8 +95,8 @@ public class JwtAuthFilter extends OncePerRequestFilter {
         if (isWhiteListed(uri)) {
             return false;
         }
-        // GET 请求的商家 API 公开（列表、详情）
-        if ("GET".equalsIgnoreCase(method) && uri.startsWith("/api/merchant")) {
+        // GET 请求的商家 API 和评价列表公开
+        if ("GET".equalsIgnoreCase(method) && (uri.startsWith("/api/merchant") || uri.startsWith("/api/review"))) {
             return false;
         }
         return true;
