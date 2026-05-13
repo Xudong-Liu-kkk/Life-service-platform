@@ -6,8 +6,8 @@
       <van-cell-group inset>
         <van-field v-model="form.name" label="商家名称"
           :rules="[{ required: true, message: '请输入商家名称' }]" />
-        <van-field v-model="form.categoryId" is-link readonly label="所属分类"
-          :placeholder="selectedCategoryName || '请选择分类'"
+        <van-cell title="所属分类" is-link :value="selectedCategoryName || '请选择分类'"
+          :value-style="selectedCategoryName ? '' : 'color: #999'"
           @click="showCategoryPicker = true" />
         <van-popup v-model:show="showCategoryPicker" position="bottom" round>
           <van-picker :columns="categories" value-key="name" title="选择分类"
@@ -22,12 +22,16 @@
         <van-field v-model="form.description" label="商家简介" type="textarea" rows="3"
           maxlength="500" show-word-limit />
 
-        <div class="upload-cell">
-          <span class="upload-label">封面图片</span>
-          <van-uploader :after-read="handleCoverUpload" :max-count="1" preview-size="60">
-            <van-image v-if="form.coverImage" :src="form.coverImage" width="60" height="60" fit="cover" radius="4" />
-          </van-uploader>
-        </div>
+        <van-cell title="封面图片" center>
+          <template #right-icon>
+            <van-uploader :after-read="handleCoverUpload" :max-count="1" preview-size="60"
+              :deletable="!!form.coverImage">
+              <template v-if="form.coverImage">
+                <van-image :src="form.coverImage" width="60" height="60" fit="cover" radius="4" />
+              </template>
+            </van-uploader>
+          </template>
+        </van-cell>
       </van-cell-group>
 
       <div style="margin: 16px">
