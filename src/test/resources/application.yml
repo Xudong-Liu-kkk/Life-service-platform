@@ -1,0 +1,33 @@
+# ==================== 测试环境 ====================
+spring:
+  # 测试用 H2 内存数据库
+  datasource:
+    driver-class-name: org.h2.Driver
+    url: jdbc:h2:mem:testdb;MODE=MySQL;DB_CLOSE_DELAY=-1;NON_KEYWORDS=USER
+    username: sa
+    password:
+
+  # 测试环境不需要 Redis
+  autoconfigure:
+    exclude:
+      - org.springframework.boot.autoconfigure.data.redis.RedisAutoConfiguration
+      - org.springframework.boot.autoconfigure.data.redis.RedisRepositoriesAutoConfiguration
+
+  sql:
+    init:
+      mode: always
+      schema-locations: classpath:sql/schema-h2.sql
+
+# MyBatis-Plus
+mybatis-plus:
+  global-config:
+    db-config:
+      id-type: auto
+  configuration:
+    map-underscore-to-camel-case: true
+
+# JWT
+jwt:
+  secret: TestSecretKeyForJWTTesting-MustBeAtLeast256BitsLong
+  access-token-expiration: 1800000
+  refresh-token-expiration: 604800000
