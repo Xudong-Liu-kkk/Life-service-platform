@@ -7,6 +7,8 @@ import com.example.common.BaseEntity;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
 
+import java.time.LocalTime;
+
 /**
  * 商家实体
  */
@@ -18,30 +20,25 @@ public class Merchant extends BaseEntity {
     @TableId(type = IdType.AUTO)
     private Long id;
 
-    /** 商家名称 */
     private String name;
-
-    /** 所属分类 ID */
     private Long categoryId;
-
-    /** 地址 */
     private String address;
-
-    /** 联系电话 */
     private String phone;
 
-    /** 营业时间 */
-    private String businessHours;
+    /** 营业开始时间 */
+    private LocalTime openingTime;
 
-    /** 商家简介 */
+    /** 营业结束时间 */
+    private LocalTime closingTime;
+
     private String description;
-
-    /** 封面图片 URL */
     private String coverImage;
 
-    /** 所属用户 ID（商家身份） */
+    /** 商家相册，JSON 数组 */
+    private String images;
+
     private Long userId;
 
-    /** 状态：0=待审核, 1=已通过, 2=已拒绝 */
+    /** 0=待审核, 1=已通过, 2=已拒绝 */
     private Integer status;
 }

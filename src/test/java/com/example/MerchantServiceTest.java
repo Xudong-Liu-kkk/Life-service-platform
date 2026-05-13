@@ -69,7 +69,8 @@ class MerchantServiceTest {
         dto.setCategoryId(1L);
         dto.setAddress("北京市朝阳区测试路100号");
         dto.setPhone("010-12345678");
-        dto.setBusinessHours("09:00-22:00");
+        dto.setOpeningTime(java.time.LocalTime.of(9, 0));
+        dto.setClosingTime(java.time.LocalTime.of(22, 0));
         dto.setDescription("这是一家测试餐厅");
 
         MerchantVO vo = merchantService.create(dto, 1L);

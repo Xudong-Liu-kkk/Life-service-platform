@@ -2,8 +2,15 @@
 server:
   port: 8080
 
+# ==================== 文件上传 ====================
+upload:
+  dir: uploads
+
 # ==================== 数据库 ====================
 spring:
+  web:
+    resources:
+      static-locations: file:uploads/, classpath:/static/
   datasource:
     driver-class-name: com.mysql.cj.jdbc.Driver
     url: jdbc:mysql://localhost:3306/life_service_platform?serverTimezone=Asia/Shanghai&connectionCollation=utf8mb4_general_ci

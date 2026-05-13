@@ -17,9 +17,17 @@
           :rules="[{ required: true, message: '请输入地址' }]" />
         <van-field v-model="form.phone" label="联系电话"
           :rules="[{ required: true, message: '请输入联系电话' }]" />
-        <van-field v-model="form.businessHours" label="营业时间" />
+        <van-field v-model="form.openingTime" label="营业开始" type="time" />
+        <van-field v-model="form.closingTime" label="营业结束" type="time" />
         <van-field v-model="form.description" label="商家简介" type="textarea" rows="3"
           maxlength="500" show-word-limit />
+
+        <div class="upload-cell">
+          <span class="upload-label">封面图片</span>
+          <van-uploader :after-read="handleCoverUpload" :max-count="1" preview-size="60">
+            <van-image v-if="form.coverImage" :src="form.coverImage" width="60" height="60" fit="cover" radius="4" />
+          </van-uploader>
+        </div>
       </van-cell-group>
 
       <div style="margin: 16px">
@@ -48,7 +56,8 @@ const categories = ref([])
 const selectedCategoryName = ref('')
 
 const form = reactive({
-  name: '', categoryId: null, address: '', phone: '', businessHours: '', description: ''
+  name: '', categoryId: null, address: '', phone: '',
+  openingTime: '', closingTime: '', description: '', coverImage: ''
 })
 
 onMounted(async () => {
@@ -60,7 +69,8 @@ onMounted(async () => {
     const m = mRes.data
     form.name = m.name; form.categoryId = m.categoryId
     form.address = m.address; form.phone = m.phone
-    form.businessHours = m.businessHours || ''; form.description = m.description || ''
+    form.openingTime = m.openingTime || ''; form.closingTime = m.closingTime || ''
+    form.description = m.description || ''; form.coverImage = m.coverImage || ''
     categories.value = catRes.data
     const cat = catRes.data.find(c => c.id === m.categoryId)
     if (cat) selectedCategoryName.value = cat.name
@@ -72,6 +82,18 @@ function onCategoryConfirm({ selectedOptions }) {
   form.categoryId = cat.id
   selectedCategoryName.value = cat.name
   showCategoryPicker.value = false
+}
+
+async function handleCoverUpload(file) {
+  try {
+    const fd = new FormData()
+    fd.append('file', file.file)
+    const res = await request.post('/upload', fd, {
+      headers: { 'Content-Type': 'multipart/form-data' }
+    })
+    form.coverImage = res.data.url
+    showToast('上传成功')
+  } catch { showToast('上传失败') }
 }
 
 async function handleSubmit() {
@@ -91,4 +113,13 @@ async function handleSubmit() {
 <style scoped>
 .page { min-height:100vh; background:#f7f8fa; }
 .form { margin-top: 16px; }
+.upload-cell {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 16px;
+  background: #fff;
+  border-top: 1px solid #ebedf0;
+}
+.upload-label { font-size: 14px; color: #646566; }
 </style>

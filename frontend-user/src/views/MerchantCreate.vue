@@ -8,7 +8,6 @@
           :rules="[{ required: true, message: '请输入商家名称' }]" />
         <van-field v-model="form.categoryId" is-link readonly label="所属分类"
           :placeholder="selectedCategoryName || '请选择分类'"
-          :rules="[{ required: true, message: '请选择分类' }]"
           @click="showCategoryPicker = true" />
         <van-popup v-model:show="showCategoryPicker" position="bottom" round>
           <van-picker :columns="categories" value-key="name" title="选择分类"
@@ -18,9 +17,18 @@
           :rules="[{ required: true, message: '请输入地址' }]" />
         <van-field v-model="form.phone" label="联系电话" placeholder="请输入联系电话" type="tel"
           :rules="[{ required: true, message: '请输入联系电话' }]" />
-        <van-field v-model="form.businessHours" label="营业时间" placeholder="如：09:00-22:00" />
+        <van-field v-model="form.openingTime" label="营业开始" type="time" />
+        <van-field v-model="form.closingTime" label="营业结束" type="time" />
         <van-field v-model="form.description" label="商家简介" type="textarea" rows="3"
           placeholder="介绍一下你的商家..." maxlength="500" show-word-limit />
+
+        <!-- 封面上传 -->
+        <div class="upload-cell">
+          <span class="upload-label">封面图片</span>
+          <van-uploader :after-read="handleCoverUpload" :max-count="1" preview-size="60">
+            <van-image v-if="form.coverImage" :src="form.coverImage" width="60" height="60" fit="cover" radius="4" />
+          </van-uploader>
+        </div>
       </van-cell-group>
 
       <div style="margin: 16px">
@@ -37,6 +45,7 @@ import { ref, reactive, onMounted } from 'vue'
 import { useRouter } from 'vue-router'
 import { showToast } from 'vant'
 import { createMerchantApi, getCategoriesApi } from '../api/merchant'
+import request from '../api/request'
 
 const router = useRouter()
 const loading = ref(false)
@@ -45,7 +54,8 @@ const categories = ref([])
 const selectedCategoryName = ref('')
 
 const form = reactive({
-  name: '', categoryId: null, address: '', phone: '', businessHours: '', description: ''
+  name: '', categoryId: null, address: '', phone: '',
+  openingTime: '', closingTime: '', description: '', coverImage: ''
 })
 
 onMounted(async () => {
@@ -60,11 +70,23 @@ function onCategoryConfirm({ selectedOptions }) {
   showCategoryPicker.value = false
 }
 
+async function handleCoverUpload(file) {
+  try {
+    const fd = new FormData()
+    fd.append('file', file.file)
+    const res = await request.post('/upload', fd, {
+      headers: { 'Content-Type': 'multipart/form-data' }
+    })
+    form.coverImage = res.data.url
+    showToast('上传成功')
+  } catch { showToast('上传失败') }
+}
+
 async function handleSubmit() {
   loading.value = true
   try {
     await createMerchantApi(form)
-    showToast('入驻申请已提交，请等待审核')
+    showToast('入驻申请已提交')
     router.push('/my/merchants')
   } catch (err) {
     showToast(err.message || '提交失败')
@@ -77,4 +99,13 @@ async function handleSubmit() {
 <style scoped>
 .page { min-height:100vh; background:#f7f8fa; }
 .form { margin-top: 16px; }
+.upload-cell {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 16px;
+  background: #fff;
+  border-top: 1px solid #ebedf0;
+}
+.upload-label { font-size: 14px; color: #646566; }
 </style>

@@ -36,11 +36,12 @@ public class MerchantServiceImpl implements MerchantService {
         merchant.setCategoryId(dto.getCategoryId());
         merchant.setAddress(dto.getAddress());
         merchant.setPhone(dto.getPhone());
-        merchant.setBusinessHours(dto.getBusinessHours());
+        merchant.setOpeningTime(dto.getOpeningTime());
+        merchant.setClosingTime(dto.getClosingTime());
         merchant.setDescription(dto.getDescription());
         merchant.setCoverImage(dto.getCoverImage());
         merchant.setUserId(userId);
-        merchant.setStatus(0); // 默认待审核
+        merchant.setStatus(0);
 
         merchantMapper.insert(merchant);
         return buildMerchantVO(merchant);
@@ -106,7 +107,8 @@ public class MerchantServiceImpl implements MerchantService {
         merchant.setCategoryId(dto.getCategoryId());
         merchant.setAddress(dto.getAddress());
         merchant.setPhone(dto.getPhone());
-        merchant.setBusinessHours(dto.getBusinessHours());
+        merchant.setOpeningTime(dto.getOpeningTime());
+        merchant.setClosingTime(dto.getClosingTime());
         merchant.setDescription(dto.getDescription());
         if (dto.getCoverImage() != null) {
             merchant.setCoverImage(dto.getCoverImage());
@@ -147,9 +149,11 @@ public class MerchantServiceImpl implements MerchantService {
                 .categoryName(categoryName)
                 .address(merchant.getAddress())
                 .phone(merchant.getPhone())
-                .businessHours(merchant.getBusinessHours())
+                .openingTime(merchant.getOpeningTime())
+                .closingTime(merchant.getClosingTime())
                 .description(merchant.getDescription())
                 .coverImage(merchant.getCoverImage())
+                .images(merchant.getImages())
                 .status(merchant.getStatus())
                 .createdAt(merchant.getCreatedAt())
                 .build();
