@@ -25,7 +25,9 @@ public class JwtAuthFilter extends OncePerRequestFilter {
             "/api/user/login",
             "/api/merchant/categories",
             "/api/search/hot-keywords",
-            "/api/search/record"
+            "/api/search/record",
+            "/api/upload",
+            "/api/upload/batch"
     };
 
     public static final String USER_ID_ATTR = "currentUserId";
