@@ -90,7 +90,7 @@ class CouponServiceTest {
 
     @Test @Order(3) @DisplayName("商家优惠券列表")
     void testListByMerchant() {
-        List<CouponVO> list = couponService.listByMerchant(testMerchantId);
+        List<CouponVO> list = couponService.listByMerchant(testMerchantId, null);
         assertEquals(1, list.size());
         assertEquals(testCouponId, list.get(0).getId());
     }
@@ -112,7 +112,7 @@ class CouponServiceTest {
     @Test @Order(6) @DisplayName("删除优惠券")
     void testDelete() {
         couponService.delete(testCouponId, testUserId);
-        List<CouponVO> list = couponService.listByMerchant(testMerchantId);
+        List<CouponVO> list = couponService.listByMerchant(testMerchantId, null);
         assertEquals(0, list.size());
     }
 }

@@ -55,7 +55,10 @@
             <span v-if="c.type === 2" style="color:#ee0a24;font-size:11px;margin-left:4px">秒杀</span>
             <span v-if="c.threshold > 0" style="color:#999;font-size:12px;margin-left:4px">满{{ c.threshold }}减{{ c.discountValue }}</span>
           </div>
-          <van-button size="small" type="danger" @click="handleClaim(c.id)">立即领取</van-button>
+          <van-button size="small" :type="c.claimed ? 'default' : 'danger'"
+            :disabled="c.claimed" @click="handleClaim(c.id)">
+            {{ c.claimed ? '已领取' : '立即领取' }}
+          </van-button>
         </div>
       </div>
     </div>

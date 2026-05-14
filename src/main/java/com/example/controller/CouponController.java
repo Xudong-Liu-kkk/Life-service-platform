@@ -27,10 +27,17 @@ public class CouponController {
         return Result.ok("创建成功", couponService.create(dto, userId));
     }
 
-    /** 商家优惠券列表（公开） */
+    /** 商家优惠券列表（公开，传userId判断领取状态） */
     @GetMapping
-    public Result<List<CouponVO>> listByMerchant(@RequestParam Long merchantId) {
-        return Result.ok(couponService.listByMerchant(merchantId));
+    public Result<List<CouponVO>> listByMerchant(@RequestParam Long merchantId,
+                                                  HttpServletRequest request) {
+        Long currentUserId = tryGetUserId(request);
+        return Result.ok(couponService.listByMerchant(merchantId, currentUserId));
+    }
+
+    private Long tryGetUserId(HttpServletRequest request) {
+        try { return (Long) request.getAttribute(AuthInterceptor.USER_ID_ATTR); }
+        catch (Exception e) { return null; }
     }
 
     /** 用户领取优惠券 */

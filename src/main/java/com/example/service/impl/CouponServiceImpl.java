@@ -60,15 +60,22 @@ public class CouponServiceImpl implements CouponService {
     }
 
     @Override
-    public List<CouponVO> listByMerchant(Long merchantId) {
+    public List<CouponVO> listByMerchant(Long merchantId, Long currentUserId) {
         List<Coupon> coupons = couponMapper.selectList(
                 new LambdaQueryWrapper<Coupon>()
                         .eq(Coupon::getMerchantId, merchantId)
                         .eq(Coupon::getStatus, 1)
                         .orderByAsc(Coupon::getEndTime));
         return coupons.stream()
-                .map(c -> buildCouponVO(c, null))
+                .map(c -> buildCouponVO(c, isClaimed(c.getId(), currentUserId)))
                 .collect(Collectors.toList());
+    }
+
+    private Boolean isClaimed(Long couponId, Long userId) {
+        if (userId == null) return false;
+        return userCouponMapper.selectCount(new LambdaQueryWrapper<UserCoupon>()
+                .eq(UserCoupon::getUserId, userId)
+                .eq(UserCoupon::getCouponId, couponId)) > 0;
     }
 
     @Override
