@@ -129,6 +129,14 @@ CREATE TABLE IF NOT EXISTS post_like (
     UNIQUE (user_id, post_id)
 );
 
+CREATE TABLE IF NOT EXISTS follow (
+    id          BIGINT    AUTO_INCREMENT PRIMARY KEY,
+    follower_id BIGINT    NOT NULL,
+    followee_id BIGINT    NOT NULL,
+    created_at  TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    UNIQUE (follower_id, followee_id)
+);
+
 CREATE TABLE IF NOT EXISTS favorite (
     id          BIGINT   AUTO_INCREMENT PRIMARY KEY,
     user_id     BIGINT   NOT NULL,

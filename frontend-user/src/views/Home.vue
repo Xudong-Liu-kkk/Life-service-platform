@@ -22,7 +22,7 @@
           </template>
           <template v-else>
             <div class="post-header">
-              <van-image round width="32" height="32" :src="item.userAvatar || defaultAvatar" fit="cover" />
+              <van-image round width="32" height="32" :src="item.userAvatar || defaultAvatar" fit="cover" @click.stop="$router.push(`/user/${item.userId}`)" />
               <span class="post-user">{{ item.userName }}</span>
             </div>
             <h3 class="post-title">{{ item.title }}</h3>

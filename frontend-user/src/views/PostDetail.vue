@@ -7,7 +7,7 @@
     <template v-else-if="post.id">
       <div class="post-card">
         <div class="post-header">
-          <van-image round width="40" height="40" :src="post.userAvatar || defaultAvatar" fit="cover" />
+          <van-image round width="40" height="40" :src="post.userAvatar || defaultAvatar" fit="cover" @click.stop="$router.push(`/user/${post.userId}`)" />
           <div>
             <div class="post-user">{{ post.userName }}</div>
             <div class="post-time">{{ post.createdAt?.substring(0, 16) }}</div>

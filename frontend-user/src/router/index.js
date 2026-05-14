@@ -17,8 +17,10 @@ const MapPicker = () => import('../views/MapPicker.vue')
 const PostCreate = () => import('../views/PostCreate.vue')
 const PostDetail = () => import('../views/PostDetail.vue')
 const CouponManage = () => import('../views/CouponManage.vue')
+const UserProfile = () => import('../views/UserProfile.vue')
 
 const routes = [
+  { path: '/user/:id',           name: 'UserProfile',     component: UserProfile },
   { path: '/login',              name: 'Login',           component: Login,           meta: { noAuth: true } },
   { path: '/register',           name: 'Register',        component: Register,        meta: { noAuth: true } },
   { path: '/',                   name: 'Home',            component: Home },
