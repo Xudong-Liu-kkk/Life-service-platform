@@ -11,6 +11,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
+import java.util.Map;
 
 @RestController
 @RequestMapping("/api/coupon")
@@ -53,6 +54,14 @@ public class CouponController {
     public Result<List<CouponVO>> listMyCoupons(HttpServletRequest request) {
         Long userId = (Long) request.getAttribute(AuthInterceptor.USER_ID_ATTR);
         return Result.ok(couponService.listMyCoupons(userId));
+    }
+
+    @Autowired private org.springframework.jdbc.core.JdbcTemplate jt;
+
+    @GetMapping("/debug")
+    public Result<?> debug() {
+        List<Map<String, Object>> rows = jt.queryForList("SELECT * FROM user_coupon");
+        return Result.ok(rows);
     }
 
     /** 删除优惠券 */

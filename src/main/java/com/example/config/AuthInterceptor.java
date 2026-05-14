@@ -68,10 +68,12 @@ public class AuthInterceptor implements HandlerInterceptor {
 
     private boolean requiresAuth(String uri, String method) {
         if (isWhiteListed(uri)) return false;
+        boolean publicCouponGet = "GET".equalsIgnoreCase(method)
+                && ("/api/coupon".equals(uri) || "/api/coupon/".equals(uri));
         if ("GET".equalsIgnoreCase(method)
                 && (uri.startsWith("/api/merchant")
                 || uri.startsWith("/api/review")
-                || uri.startsWith("/api/coupon")
+                || publicCouponGet
                 || uri.startsWith("/api/post")
                 || (uri.startsWith("/api/user/") && !"/api/user/profile".equals(uri))
                 || uri.startsWith("/api/follow")

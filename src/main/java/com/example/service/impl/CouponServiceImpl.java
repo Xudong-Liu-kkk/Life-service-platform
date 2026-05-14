@@ -17,6 +17,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDateTime;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
 import java.util.stream.Collectors;
@@ -76,10 +77,8 @@ public class CouponServiceImpl implements CouponService {
 
     private Boolean isClaimed(Long couponId, Long userId) {
         if (userId == null) return false;
-        Integer cnt = jdbcTemplate.queryForObject(
-                "SELECT COUNT(*) FROM user_coupon WHERE user_id=? AND coupon_id=?",
-                Integer.class, userId, couponId);
-        return cnt != null && cnt > 0;
+        return userCouponMapper.findByUserId(userId).stream()
+                .anyMatch(uc -> uc.getCouponId().equals(couponId));
     }
 
     @Override
@@ -119,18 +118,11 @@ public class CouponServiceImpl implements CouponService {
 
     @Override
     public List<CouponVO> listMyCoupons(Long userId) {
-        // 用 JdbcTemplate 直接查
-        List<Long> couponIds = jdbcTemplate.queryForList(
-                "SELECT coupon_id FROM user_coupon WHERE user_id=? ORDER BY created_at DESC",
-                Long.class, userId);
-
-        if (couponIds.isEmpty()) return List.of();
-
-        Set<Long> idSet = new java.util.HashSet<>(couponIds);
-        List<Coupon> coupons = couponMapper.selectBatchIds(idSet);
-        return coupons.stream()
-                .map(c -> buildCouponVO(c, idSet.contains(c.getId())))
-                .collect(Collectors.toList());
+        List<UserCoupon> my = userCouponMapper.findByUserId(userId);
+        if (my.isEmpty()) return List.of();
+        Set<Long> ids = my.stream().map(UserCoupon::getCouponId).collect(Collectors.toSet());
+        return couponMapper.selectBatchIds(ids).stream()
+                .map(c -> buildCouponVO(c, true)).collect(Collectors.toList());
     }
 
     @Override
