@@ -1,10 +1,5 @@
 <template>
   <div class="page">
-    <!-- 自定义轻提示 -->
-    <transition name="fade">
-      <div v-if="tip.show" class="tip" :class="tip.type">{{ tip.text }}</div>
-    </transition>
-
     <div class="header">
       <h1>生活服务平台</h1>
       <p>发现身边的好店</p>
@@ -51,20 +46,15 @@ import { loginApi } from '../api/user'
 
 const router = useRouter()
 const loading = ref(false)
-
-const tip = reactive({ show: false, text: '', type: 'success' })
+const errorMsg = ref('')
 
 const form = reactive({
   phone: '',
   password: ''
 })
 
-function showTip(text, type = 'success') {
-  tip.text = text; tip.type = type; tip.show = true
-  setTimeout(() => { tip.show = false }, 1500)
-}
-
 async function handleLogin() {
+  errorMsg.value = ''
   loading.value = true
   try {
     const res = await loginApi({
@@ -73,10 +63,10 @@ async function handleLogin() {
     })
     localStorage.setItem('accessToken', res.data.accessToken)
     localStorage.setItem('refreshToken', res.data.refreshToken)
-    showTip('登录成功')
-    setTimeout(() => router.push('/'), 800)
+    // 直接跳首页，红点效果由首页内容体现
+    location.href = '/'
   } catch (err) {
-    showTip(err.message || '手机号或密码错误', 'fail')
+    errorMsg.value = err.message || '手机号或密码错误'
   } finally {
     loading.value = false
   }
@@ -120,21 +110,4 @@ async function handleLogin() {
   text-decoration: none;
 }
 
-.tip {
-  position: fixed;
-  top: 60px;
-  left: 50%;
-  transform: translateX(-50%);
-  padding: 10px 24px;
-  border-radius: 8px;
-  font-size: 14px;
-  color: #fff;
-  z-index: 9999;
-  box-shadow: 0 2px 12px rgba(0,0,0,0.15);
-}
-.tip.success { background: #07c160; }
-.tip.fail { background: #ee0a24; }
-
-.fade-enter-active, .fade-leave-active { transition: opacity 0.3s; }
-.fade-enter-from, .fade-leave-to { opacity: 0; }
 </style>
