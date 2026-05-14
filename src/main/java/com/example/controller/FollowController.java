@@ -1,7 +1,7 @@
 package com.example.controller;
 
 import com.example.common.Result;
-import com.example.config.JwtAuthFilter;
+import com.example.config.AuthInterceptor;
 import com.example.service.FollowService;
 import com.example.vo.UserProfileVO;
 import jakarta.servlet.http.HttpServletRequest;
@@ -20,7 +20,7 @@ public class FollowController {
     /** 关注/取消关注 */
     @PostMapping("/follow/{id}/toggle")
     public Result<Map<String, Object>> toggle(@PathVariable Long id, HttpServletRequest request) {
-        Long userId = (Long) request.getAttribute(JwtAuthFilter.USER_ID_ATTR);
+        Long userId = (Long) request.getAttribute(AuthInterceptor.USER_ID_ATTR);
         boolean followed = followService.toggle(id, userId);
         return Result.ok(Map.of("followed", followed));
     }
@@ -45,7 +45,7 @@ public class FollowController {
     }
 
     private Long tryGetUserId(HttpServletRequest request) {
-        try { return (Long) request.getAttribute(JwtAuthFilter.USER_ID_ATTR); }
+        try { return (Long) request.getAttribute(AuthInterceptor.USER_ID_ATTR); }
         catch (Exception e) { return null; }
     }
 }

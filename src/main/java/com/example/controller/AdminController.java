@@ -4,7 +4,7 @@ import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.example.common.BusinessException;
 import com.example.common.Result;
-import com.example.config.JwtAuthFilter;
+import com.example.config.AuthInterceptor;
 import com.example.entity.Category;
 import com.example.entity.Merchant;
 import com.example.mapper.CategoryMapper;
@@ -29,7 +29,7 @@ public class AdminController {
 
     /** 拦截检查管理员身份 */
     private void checkAdmin(HttpServletRequest request) {
-        Integer role = (Integer) request.getAttribute(JwtAuthFilter.USER_ROLE_ATTR);
+        Integer role = (Integer) request.getAttribute(AuthInterceptor.USER_ROLE_ATTR);
         if (role == null || role != 2) {
             throw new BusinessException(403, "需要管理员权限");
         }
