@@ -27,14 +27,15 @@ public class PostController {
         return Result.ok("发表成功", postService.create(dto, userId));
     }
 
-    /** 笔记流（公开） */
+    /** 笔记流（公开，可选 userId 过滤某人笔记） */
     @GetMapping
     public Result<Page<PostVO>> feed(
             @RequestParam(defaultValue = "1") int page,
             @RequestParam(defaultValue = "10") int size,
+            @RequestParam(required = false) Long userId,
             HttpServletRequest request) {
-        Long userId = tryGetUserId(request);
-        return Result.ok(postService.feed(page, size, userId));
+        Long currentUserId = tryGetUserId(request);
+        return Result.ok(postService.feed(page, size, currentUserId, userId));
     }
 
     /** 笔记详情（公开，但传 userId 判断点赞状态） */

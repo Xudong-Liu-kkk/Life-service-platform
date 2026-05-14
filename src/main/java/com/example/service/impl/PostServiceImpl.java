@@ -39,16 +39,17 @@ public class PostServiceImpl implements PostService {
     }
 
     @Override
-    public Page<PostVO> feed(int page, int size, Long userId) {
-        Page<Post> postPage = postMapper.selectPage(
-                new Page<>(page, size),
-                new LambdaQueryWrapper<Post>()
-                        .eq(Post::getStatus, 1)
-                        .orderByDesc(Post::getCreatedAt));
+    public Page<PostVO> feed(int page, int size, Long currentUserId, Long filterUserId) {
+        var wrapper = new LambdaQueryWrapper<Post>()
+                .eq(Post::getStatus, 1)
+                .orderByDesc(Post::getCreatedAt);
+        if (filterUserId != null) wrapper.eq(Post::getUserId, filterUserId);
+
+        Page<Post> postPage = postMapper.selectPage(new Page<>(page, size), wrapper);
 
         Page<PostVO> voPage = new Page<>(page, size, postPage.getTotal());
         voPage.setRecords(postPage.getRecords().stream()
-                .map(p -> buildVO(p, userId))
+                .map(p -> buildVO(p, currentUserId))
                 .collect(Collectors.toList()));
         return voPage;
     }

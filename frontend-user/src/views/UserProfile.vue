@@ -77,9 +77,9 @@ onMounted(async () => {
     const userId = route.params.id
     const res = await request.get(`/user/${userId}/profile`)
     profile.value = res.data
-    // 加载笔记
-    const pr = await request.get(`/post/my?userId=${userId}&page=1&size=20`)
-    posts.value = (pr.data?.records || []).filter(p => p.userId == userId)
+    // 加载该用户的笔记
+    const pr = await request.get('/post', { params: { userId, page: 1, size: 20 } })
+    posts.value = pr.data?.records || []
   } catch { showToast('加载失败') } finally { loading.value = false }
 })
 

@@ -37,7 +37,7 @@ class PostServiceTest {
 
     @Test @Order(2) @DisplayName("笔记流")
     void testFeed() {
-        var page = postService.feed(1, 10, USER_ID);
+        var page = postService.feed(1, 10, USER_ID, null);
         assertEquals(1, page.getTotal());
     }
 

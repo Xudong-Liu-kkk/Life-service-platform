@@ -9,8 +9,8 @@ public interface PostService {
     /** 发表笔记 */
     PostVO create(PostCreateDTO dto, Long userId);
 
-    /** 笔记流（公开，分页） */
-    Page<PostVO> feed(int page, int size, Long userId);
+    /** 笔记流（公开，分页，按 userId 过滤为某人笔记） */
+    Page<PostVO> feed(int page, int size, Long currentUserId, Long filterUserId);
 
     /** 笔记详情 */
     PostVO getDetail(Long id, Long userId);

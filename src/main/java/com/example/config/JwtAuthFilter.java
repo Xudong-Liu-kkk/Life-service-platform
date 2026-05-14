@@ -99,8 +99,8 @@ public class JwtAuthFilter extends OncePerRequestFilter {
         if (isWhiteListed(uri)) {
             return false;
         }
-        // GET 请求的商家/评价/优惠券/笔记列表公开
-        if ("GET".equalsIgnoreCase(method) && (uri.startsWith("/api/merchant") || uri.startsWith("/api/review") || uri.startsWith("/api/coupon") || uri.startsWith("/api/post"))) {
+        // GET 请求的商家/评价/优惠券/笔记/用户主页/关注列表公开
+        if ("GET".equalsIgnoreCase(method) && (uri.startsWith("/api/merchant") || uri.startsWith("/api/review") || uri.startsWith("/api/coupon") || uri.startsWith("/api/post") || uri.startsWith("/api/user/") || uri.startsWith("/api/follow"))) {
             return false;
         }
         return true;
