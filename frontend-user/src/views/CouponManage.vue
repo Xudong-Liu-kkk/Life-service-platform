@@ -35,8 +35,8 @@
           <van-field v-model="form.threshold" label="门槛" type="number" placeholder="满多少可用（0=无门槛）" />
           <van-field v-if="form.type === 2" v-model="form.originalPrice" label="原价" type="number" placeholder="原价" />
           <van-field v-model="form.totalQty" label="总量" type="number" placeholder="-1=不限量" />
-          <van-cell title="开始时间" :value="form.startTime || '选择'" is-link @click="showStartPicker = true" />
-          <van-cell title="结束时间" :value="form.endTime || '选择'" is-link @click="showEndPicker = true" />
+          <van-field v-model="form.startTime" label="开始时间" type="datetime-local" />
+          <van-field v-model="form.endTime" label="结束时间" type="datetime-local" />
           <van-field v-model="form.description" label="说明" placeholder="使用须知" />
 
           <van-button type="primary" block round native-type="submit" :loading="creating" style="margin:16px 0">
@@ -49,14 +49,6 @@
     <!-- 类型选择 -->
     <van-popup v-model:show="showTypePicker" position="bottom" round>
       <van-picker :columns="typeOptions" value-key="label" @confirm="onTypeConfirm" @cancel="showTypePicker = false" />
-    </van-popup>
-
-    <!-- 时间选择 -->
-    <van-popup v-model:show="showStartPicker" position="bottom" round>
-      <van-datetime-picker type="datetime" @confirm="onStartConfirm" @cancel="showStartPicker = false" />
-    </van-popup>
-    <van-popup v-model:show="showEndPicker" position="bottom" round>
-      <van-datetime-picker type="datetime" @confirm="onEndConfirm" @cancel="showEndPicker = false" />
     </van-popup>
   </div>
 </template>
@@ -76,8 +68,6 @@ const loading = ref(false)
 const creating = ref(false)
 const showCreate = ref(false)
 const showTypePicker = ref(false)
-const showStartPicker = ref(false)
-const showEndPicker = ref(false)
 
 const typeMap = { 1: '代金券', 2: '折扣券', 3: '团购套餐', 4: '秒杀券' }
 const typeOptions = [
@@ -103,16 +93,6 @@ async function loadCoupons() {
 function onTypeConfirm({ selectedOptions }) {
   form.type = selectedOptions[0].value
   showTypePicker.value = false
-}
-
-function onStartConfirm({ selectedValues }) {
-  form.startTime = selectedValues.join('-').replace(' ', 'T')
-  showStartPicker.value = false
-}
-
-function onEndConfirm({ selectedValues }) {
-  form.endTime = selectedValues.join('-').replace(' ', 'T')
-  showEndPicker.value = false
 }
 
 async function handleCreate() {
