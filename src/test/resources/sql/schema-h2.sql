@@ -106,6 +106,29 @@ CREATE TABLE IF NOT EXISTS booking (
     updated_at    TIMESTAMP    NOT NULL DEFAULT CURRENT_TIMESTAMP
 );
 
+CREATE TABLE IF NOT EXISTS post (
+    id           BIGINT        AUTO_INCREMENT PRIMARY KEY,
+    user_id      BIGINT        NOT NULL,
+    merchant_id  BIGINT        DEFAULT NULL,
+    title        VARCHAR(200)  NOT NULL,
+    content      TEXT          NOT NULL,
+    cover_image  VARCHAR(500)  DEFAULT NULL,
+    images       VARCHAR(3000) DEFAULT NULL,
+    view_count   INT           NOT NULL DEFAULT 0,
+    like_count   INT           NOT NULL DEFAULT 0,
+    status       TINYINT       NOT NULL DEFAULT 1,
+    created_at   TIMESTAMP     NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    updated_at   TIMESTAMP     NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE TABLE IF NOT EXISTS post_like (
+    id         BIGINT    AUTO_INCREMENT PRIMARY KEY,
+    user_id    BIGINT    NOT NULL,
+    post_id    BIGINT    NOT NULL,
+    created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    UNIQUE (user_id, post_id)
+);
+
 CREATE TABLE IF NOT EXISTS favorite (
     id          BIGINT   AUTO_INCREMENT PRIMARY KEY,
     user_id     BIGINT   NOT NULL,

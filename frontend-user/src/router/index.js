@@ -14,11 +14,15 @@ const MyBookings = () => import('../views/MyBookings.vue')
 const MyFavorites = () => import('../views/MyFavorites.vue')
 const Admin = () => import('../views/Admin.vue')
 const MapPicker = () => import('../views/MapPicker.vue')
+const PostCreate = () => import('../views/PostCreate.vue')
+const PostDetail = () => import('../views/PostDetail.vue')
 
 const routes = [
   { path: '/login',              name: 'Login',           component: Login,           meta: { noAuth: true } },
   { path: '/register',           name: 'Register',        component: Register,        meta: { noAuth: true } },
   { path: '/',                   name: 'Home',            component: Home },
+  { path: '/post/create',        name: 'PostCreate',      component: PostCreate },
+  { path: '/post/:id',           name: 'PostDetail',      component: PostDetail },
   { path: '/profile',            name: 'Profile',         component: Profile },
   { path: '/my/merchants',       name: 'MyMerchants',     component: MyMerchants },
   { path: '/my/coupons',         name: 'MyCoupons',       component: MyCoupons },

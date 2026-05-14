@@ -1,90 +1,39 @@
 <template>
   <div class="page">
-    <van-nav-bar title="生活服务" fixed>
-      <template #right>
-        <van-icon name="user-o" size="20" @click="$router.push('/profile')" />
-      </template>
-    </van-nav-bar>
+    <van-sticky>
+      <van-search v-model="keyword" placeholder="搜索笔记" shape="round" @search="handleSearch" />
+      <div class="category-row">
+        <div class="cat-item" :class="{ active: !activeCat }" @click="activeCat = null">推荐</div>
+        <div class="cat-item" v-for="c in categories" :key="c.id" :class="{ active: activeCat === c.id }" @click="activeCat = c.id">{{ c.name }}</div>
+      </div>
+    </van-sticky>
 
-    <!-- 搜索栏 -->
-    <div class="search-bar">
-      <van-search
-        v-model="keyword"
-        placeholder="搜索商家名称或地址"
-        shape="round"
-        @search="handleSearch"
-        @clear="handleClear"
-      />
-    </div>
-
-    <!-- 热搜 -->
-    <div class="hot-words" v-if="hotKeywords.length">
-      <span class="hot-label">热搜：</span>
-      <van-tag
-        v-for="hw in hotKeywords" :key="hw.keyword"
-        plain size="medium" type="warning"
-        @click="clickHotWord(hw.keyword)"
-      >{{ hw.keyword }}</van-tag>
-    </div>
-
-    <!-- 分类 -->
-    <div class="category-tabs">
-      <van-tag :type="!activeCategory ? 'primary' : 'default'" size="medium" @click="selectCategory(null)">全部</van-tag>
-      <van-tag
-        v-for="cat in categories" :key="cat.id"
-        :type="activeCategory === cat.id ? 'primary' : 'default'"
-        size="medium" @click="selectCategory(cat.id)"
-      >{{ cat.name }}</van-tag>
-    </div>
-
-    <!-- 排序栏 -->
-    <div class="sort-bar">
-      <span :class="{ active: sortBy === 'latest' }" @click="switchSort('latest')">最新</span>
-      <span :class="{ active: sortBy === 'popular' }" @click="switchSort('popular')">最热</span>
-    </div>
-
-    <!-- 商家列表 -->
     <van-pull-refresh v-model="refreshing" @refresh="onRefresh">
-      <div v-if="loading && merchants.length === 0" class="loading-wrap">
-        <van-loading size="24" />
-        <p>加载中...</p>
-      </div>
+      <van-loading v-if="loading" size="24" class="loading" />
+      <van-empty v-else-if="posts.length === 0" description="还没有笔记，快来第一个分享" />
 
-      <div v-else-if="!loading && merchants.length === 0" class="empty-wrap">
-        <van-empty description="暂无商家" />
-      </div>
-
-      <van-cell
-        v-else
-        v-for="item in merchants" :key="item.id"
-        @click="$router.push(`/merchant/${item.id}`)"
-      >
-        <template #title>
-          <span class="merchant-name">{{ item.name }}</span>
-          <van-tag type="warning" size="mini" style="margin-left:6px">{{ item.categoryName }}</van-tag>
-        </template>
-        <template #label>
-          <div class="merchant-info">
-            <span>{{ item.address }}</span>
+      <div class="feed-list" v-else>
+        <div class="post-card" v-for="item in posts" :key="item.id" @click="$router.push(`/post/${item.id}`)">
+          <div class="post-header">
+            <van-image round width="32" height="32" :src="item.userAvatar || defaultAvatar" fit="cover" />
+            <span class="post-user">{{ item.userName }}</span>
           </div>
-        </template>
-        <template #icon>
-          <van-image
-            :src="item.coverImage || defaultCover"
-            width="64" height="64" fit="cover" radius="6"
-            style="margin-right:12px"
-          />
-        </template>
-      </van-cell>
+          <h3 class="post-title">{{ item.title }}</h3>
+          <p class="post-content">{{ item.content?.substring(0, 120) }}{{ item.content?.length > 120 ? '...' : '' }}</p>
+          <van-image v-if="item.coverImage" :src="item.coverImage" width="100%" height="180" fit="cover" radius="8" class="post-cover" />
+          <div class="post-footer">
+            <span class="post-meta">
+              <van-icon name="good-job-o" :class="{ liked: item.liked }" /> {{ item.likeCount || 0 }}
+            </span>
+            <span class="post-meta"><van-icon name="eye-o" /> {{ item.viewCount || 0 }}</span>
+            <van-tag v-if="item.merchantName" type="warning" size="mini" plain>@{{ item.merchantName }}</van-tag>
+          </div>
+        </div>
 
-      <!-- 加载更多 -->
-      <div class="load-more" v-if="merchants.length > 0">
-        <van-button
-          v-if="!finished"
-          type="default" size="small" block :loading="loadingMore"
-          @click="loadMerchants"
-        >加载更多</van-button>
-        <p v-else class="finished-text">— 没有更多了 —</p>
+        <div class="load-more">
+          <van-button v-if="!finished" type="default" size="small" block :loading="loadingMore" @click="loadFeed">加载更多</van-button>
+          <p v-else class="finished-text">— 没有更多了 —</p>
+        </div>
       </div>
     </van-pull-refresh>
   </div>
@@ -93,182 +42,61 @@
 <script setup>
 import { ref, onMounted } from 'vue'
 import { showToast } from 'vant'
-import { getCategoriesApi, getMerchantListApi } from '../api/merchant'
+import { getCategoriesApi } from '../api/merchant'
 import request from '../api/request'
 
 const categories = ref([])
-const merchants = ref([])
-const hotKeywords = ref([])
-const activeCategory = ref(null)
+const posts = ref([])
+const activeCat = ref(null)
 const keyword = ref('')
-const sortBy = ref('latest')
 const page = ref(1)
 const loading = ref(false)
 const loadingMore = ref(false)
 const finished = ref(false)
 const refreshing = ref(false)
-const defaultCover = 'https://fastly.jsdelivr.net/npm/@vant/assets/cat.jpeg'
+const defaultAvatar = 'https://fastly.jsdelivr.net/npm/@vant/assets/cat.jpeg'
 
 onMounted(async () => {
-  try {
-    const catRes = await getCategoriesApi()
-    categories.value = catRes.data
-  } catch { /* ignore */ }
-  try {
-    const hotRes = await request.get('/search/hot-keywords', { params: { limit: 8 } })
-    hotKeywords.value = hotRes.data
-  } catch { /* ignore */ }
-  loadMerchants()
+  try { const res = await getCategoriesApi(); categories.value = res.data?.slice(0, 8) || [] } catch { /* ignore */ }
+  loadFeed()
 })
 
-function selectCategory(catId) {
-  activeCategory.value = catId
-  resetAndLoad()
-}
+function handleSearch() { page.value = 1; posts.value = []; finished.value = false; loadFeed() }
 
-function switchSort(s) {
-  sortBy.value = s
-  resetAndLoad()
-}
-
-function clickHotWord(word) {
-  keyword.value = word
-  request.post('/search/record', { keyword: word }).catch(() => {})
-  resetAndLoad()
-}
-
-function handleSearch() {
-  if (keyword.value) {
-    request.post('/search/record', { keyword: keyword.value }).catch(() => {})
-  }
-  resetAndLoad()
-}
-
-function handleClear() {
-  keyword.value = ''
-  resetAndLoad()
-}
-
-function resetAndLoad() {
-  page.value = 1
-  merchants.value = []
-  finished.value = false
-  loadMerchants()
-}
-
-async function loadMerchants() {
+async function loadFeed() {
   if (loadingMore.value || finished.value) return
-  // 首次加载用 loading（全屏loading），后续用 loadingMore（按钮loading）
   const isFirst = page.value === 1
   if (isFirst) loading.value = true
   else loadingMore.value = true
 
   try {
-    const res = await getMerchantListApi({
-      page: page.value,
-      size: 10,
-      categoryId: activeCategory.value || undefined,
-      keyword: keyword.value || undefined,
-      sortBy: sortBy.value
-    })
-    const data = res.data
-    merchants.value.push(...data.records)
-    if (data.records.length < 10 || page.value >= data.pages) {
-      finished.value = true
-    }
+    const res = await request.get('/post', { params: { page: page.value, size: 10 } })
+    posts.value.push(...(res.data.records || []))
+    if (res.data.records?.length < 10) finished.value = true
     page.value++
-  } catch {
-    showToast('加载失败')
-  } finally {
-    loading.value = false
-    loadingMore.value = false
-    refreshing.value = false
+  } catch { showToast('加载失败') } finally {
+    loading.value = loadingMore.value = refreshing.value = false
   }
 }
 
-function onRefresh() {
-  refreshing.value = true
-  page.value = 1
-  merchants.value = []
-  finished.value = false
-  loadMerchants()
-}
+function onRefresh() { refreshing.value = true; page.value = 1; posts.value = []; finished.value = false; loadFeed() }
 </script>
 
 <style scoped>
-.page {
-  background: #f7f8fa;
-  min-height: 100vh;
-  padding-top: 46px;
-}
-.search-bar {
-  background: #fff;
-  padding: 0 16px;
-}
-.hot-words {
-  padding: 8px 16px 12px;
-  background: #fff;
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-  align-items: center;
-}
-.hot-label {
-  font-size: 13px;
-  color: #ee0a24;
-  font-weight: 500;
-}
-.category-tabs {
-  padding: 8px 16px;
-  background: #fff;
-  border-top: 1px solid #f0f0f0;
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-}
-.sort-bar {
-  padding: 6px 20px;
-  background: #fff;
-  display: flex;
-  gap: 16px;
-  font-size: 13px;
-  color: #999;
-  border-top: 1px solid #f0f0f0;
-}
-.sort-bar span {
-  cursor: pointer;
-}
-.sort-bar span.active {
-  color: #1989fa;
-  font-weight: 600;
-}
-.loading-wrap {
-  text-align: center;
-  padding: 60px 0;
-  color: #999;
-}
-.loading-wrap p {
-  margin-top: 12px;
-  font-size: 14px;
-}
-.empty-wrap {
-  padding-top: 40px;
-}
-.merchant-name {
-  font-size: 15px;
-  font-weight: 500;
-}
-.merchant-info {
-  margin-top: 4px;
-  font-size: 12px;
-  color: #999;
-}
-.load-more {
-  padding: 16px;
-  text-align: center;
-}
-.finished-text {
-  font-size: 13px;
-  color: #ccc;
-}
+.page { background:#f7f8fa; min-height:100vh; }
+.category-row { display:flex; gap:4px; padding:8px 16px; background:#fff; overflow-x:auto; border-top:1px solid #f0f0f0; }
+.cat-item { flex-shrink:0; padding:4px 14px; border-radius:20px; font-size:13px; background:#f7f8fa; cursor:pointer; }
+.cat-item.active { background:#1989fa; color:#fff; }
+.loading { text-align:center; padding:60px 0; }
+.post-card { margin:12px 16px; padding:16px; background:#fff; border-radius:12px; }
+.post-header { display:flex; align-items:center; gap:8px; margin-bottom:10px; }
+.post-user { font-size:13px; color:#666; }
+.post-title { font-size:16px; font-weight:600; margin-bottom:6px; }
+.post-content { font-size:14px; color:#444; line-height:1.6; margin-bottom:10px; }
+.post-cover { margin-bottom:10px; }
+.post-footer { display:flex; align-items:center; gap:16px; font-size:12px; color:#999; }
+.post-meta { display:flex; align-items:center; gap:3px; }
+.post-meta.liked { color:#ee0a24 !important; }
+.load-more { padding:12px 16px 30px; text-align:center; }
+.finished-text { font-size:13px; color:#ccc; }
 </style>

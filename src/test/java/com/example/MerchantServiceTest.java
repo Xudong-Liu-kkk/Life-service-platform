@@ -8,7 +8,6 @@ import com.example.mapper.MerchantMapper;
 import com.example.service.MerchantService;
 import com.example.vo.CategoryVO;
 import com.example.vo.MerchantVO;
-import com.example.mapper.UserMapper;
 import org.junit.jupiter.api.*;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
