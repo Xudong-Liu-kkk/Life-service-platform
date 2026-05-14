@@ -29,4 +29,10 @@ public class MerchantCreateDTO {
 
     private String description;
     private String coverImage;
+
+    /** 纬度 */
+    private java.math.BigDecimal latitude;
+
+    /** 经度 */
+    private java.math.BigDecimal longitude;
 }

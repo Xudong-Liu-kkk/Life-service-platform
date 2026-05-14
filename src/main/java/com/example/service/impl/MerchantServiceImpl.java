@@ -40,6 +40,8 @@ public class MerchantServiceImpl implements MerchantService {
         merchant.setClosingTime(dto.getClosingTime());
         merchant.setDescription(dto.getDescription());
         merchant.setCoverImage(dto.getCoverImage());
+        merchant.setLatitude(dto.getLatitude());
+        merchant.setLongitude(dto.getLongitude());
         merchant.setUserId(userId);
         merchant.setStatus(0);
 
@@ -113,6 +115,8 @@ public class MerchantServiceImpl implements MerchantService {
         if (dto.getCoverImage() != null) {
             merchant.setCoverImage(dto.getCoverImage());
         }
+        merchant.setLatitude(dto.getLatitude());
+        merchant.setLongitude(dto.getLongitude());
 
         merchantMapper.updateById(merchant);
         return buildMerchantVO(merchant);
@@ -154,6 +158,8 @@ public class MerchantServiceImpl implements MerchantService {
                 .description(merchant.getDescription())
                 .coverImage(merchant.getCoverImage())
                 .images(merchant.getImages())
+                .latitude(merchant.getLatitude())
+                .longitude(merchant.getLongitude())
                 .status(merchant.getStatus())
                 .createdAt(merchant.getCreatedAt())
                 .build();

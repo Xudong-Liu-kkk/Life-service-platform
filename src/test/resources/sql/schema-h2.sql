@@ -32,6 +32,8 @@ CREATE TABLE IF NOT EXISTS merchant (
     description     TEXT         DEFAULT NULL,
     cover_image     VARCHAR(500) DEFAULT NULL,
     images          VARCHAR(2000) DEFAULT NULL,
+    latitude        DECIMAL(10,7) DEFAULT NULL,
+    longitude       DECIMAL(10,7) DEFAULT NULL,
     user_id         BIGINT       NOT NULL,
     status          TINYINT      NOT NULL DEFAULT 0,
     created_at      TIMESTAMP    NOT NULL DEFAULT CURRENT_TIMESTAMP,

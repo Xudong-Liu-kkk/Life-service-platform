@@ -16,6 +16,8 @@
           :rules="[{ required: true, message: '请输入联系电话' }]" />
         <van-field v-model="form.openingTime" label="营业开始" type="time" />
         <van-field v-model="form.closingTime" label="营业结束" type="time" />
+        <van-field v-model="form.latitude" label="纬度" placeholder="如：39.9042" />
+        <van-field v-model="form.longitude" label="经度" placeholder="如：116.4074" />
         <van-field v-model="form.description" label="商家简介" type="textarea" rows="3"
           placeholder="介绍一下你的商家..." maxlength="500" show-word-limit />
 
@@ -67,7 +69,8 @@ const coverList = ref([])
 
 const form = reactive({
   name: '', categoryId: null, address: '', phone: '',
-  openingTime: '', closingTime: '', description: '', coverImage: ''
+  openingTime: '', closingTime: '', latitude: '', longitude: '',
+  description: '', coverImage: ''
 })
 
 onMounted(async () => {

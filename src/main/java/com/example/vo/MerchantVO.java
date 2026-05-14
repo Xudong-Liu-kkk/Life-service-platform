@@ -21,6 +21,8 @@ public class MerchantVO {
     private String description;
     private String coverImage;
     private String images;
+    private java.math.BigDecimal latitude;
+    private java.math.BigDecimal longitude;
     private Integer status;
     private LocalDateTime createdAt;
 

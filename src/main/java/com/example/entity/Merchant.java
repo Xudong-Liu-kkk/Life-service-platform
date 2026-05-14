@@ -37,6 +37,12 @@ public class Merchant extends BaseEntity {
     /** 商家相册，JSON 数组 */
     private String images;
 
+    /** 纬度 */
+    private java.math.BigDecimal latitude;
+
+    /** 经度 */
+    private java.math.BigDecimal longitude;
+
     private Long userId;
 
     /** 0=待审核, 1=已通过, 2=已拒绝 */
