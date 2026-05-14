@@ -13,11 +13,9 @@
     <div v-for="c in coupons" :key="c.id" class="coupon-card">
       <div class="coupon-left">
         <span class="coupon-value">
-          <template v-if="c.type === 2">{{ c.discountValue }}折</template>
-          <template v-else>&yen;{{ c.discountValue }}</template>
+          &yen;{{ c.discountValue }}
         </span>
-        <span class="coupon-label" v-if="c.type === 3">团购价</span>
-        <span class="coupon-label" v-if="c.type === 2 && c.originalPrice">原价&yen;{{ c.originalPrice }}</span>
+        <span class="coupon-label" v-if="c.type === 2">秒杀</span>
       </div>
       <div class="coupon-right">
         <h4>{{ c.title }}</h4>

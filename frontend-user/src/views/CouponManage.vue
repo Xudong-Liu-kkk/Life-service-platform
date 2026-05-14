@@ -14,9 +14,9 @@
       <div v-for="c in coupons" :key="c.id" class="coupon-card">
         <div class="c-type">{{ typeMap[c.type] }}</div>
         <h4>{{ c.title }}</h4>
-        <p>面值: ¥{{ c.discountValue }}{{ c.type === 2 ? '折' : '' }}</p>
+        <p>面值: ¥{{ c.discountValue }}</p>
         <p v-if="c.threshold > 0">满¥{{ c.threshold }}可用</p>
-        <p>{{ c.soldQty }}/{{ c.totalQty === -1 ? '∞' : c.totalQty }} 已领</p>
+        <p>已领: {{ c.soldQty }}{{ c.totalQty === -1 ? '' : ' / ' + c.totalQty }}</p>
         <p class="c-date">{{ c.startTime?.substring(0,10) }} ~ {{ c.endTime?.substring(0,10) }}</p>
         <van-button size="small" type="danger" plain @click="handleDelete(c.id)">删除</van-button>
       </div>
@@ -30,11 +30,12 @@
           <van-field v-model="form.title" label="标题" placeholder="如：满100减20"
             :rules="[{ required: true }]" />
           <van-cell title="类型" :value="typeMap[form.type]" is-link @click="showTypePicker = true" />
-          <van-field v-model="form.discountValue" label="面值" type="number" placeholder="20"
-            :rules="[{ required: true }]" />
+          <van-field v-model="form.discountValue" label="面值" type="number"
+            :placeholder="form.type === 2 ? '秒杀价' : '优惠金额'" :rules="[{ required: true }]" />
           <van-field v-model="form.threshold" label="门槛" type="number" placeholder="满多少可用（0=无门槛）" />
-          <van-field v-if="form.type === 2" v-model="form.originalPrice" label="原价" type="number" placeholder="原价" />
-          <van-field v-model="form.totalQty" label="总量" type="number" placeholder="-1=不限量" />
+          <van-field v-if="form.type === 1" label="库存" value="不限量" readonly />
+          <van-field v-if="form.type === 2" v-model="form.totalQty" label="库存" type="number"
+            placeholder="秒杀总量" :rules="[{ required: true, message: '秒杀券必须设置库存' }]" />
           <van-field v-model="form.startTime" label="开始时间" type="datetime-local" />
           <van-field v-model="form.endTime" label="结束时间" type="datetime-local" />
           <van-field v-model="form.description" label="说明" placeholder="使用须知" />
@@ -67,10 +68,10 @@ const creating = ref(false)
 const showCreate = ref(false)
 const showTypePicker = ref(false)
 
-const typeMap = { 1: '代金券', 2: '折扣券', 3: '团购套餐', 4: '秒杀券' }
+const typeMap = { 1: '普通券', 2: '秒杀券' }
 const typeActions = [
-  { name: '代金券', value: 1 }, { name: '折扣券', value: 2 },
-  { name: '团购套餐', value: 3 }, { name: '秒杀券', value: 4 }
+  { name: '普通优惠券（免费领取，每人限领一次）', value: 1 },
+  { name: '秒杀优惠券（限时抢购）', value: 2 }
 ]
 
 const form = reactive({
@@ -103,7 +104,7 @@ async function handleCreate() {
       discountValue: parseFloat(form.discountValue),
       threshold: parseFloat(form.threshold) || 0,
       originalPrice: form.originalPrice ? parseFloat(form.originalPrice) : null,
-      totalQty: form.totalQty ? parseInt(form.totalQty) : -1,
+      totalQty: form.type === 1 ? -1 : (form.totalQty ? parseInt(form.totalQty) : -1),
       startTime: form.startTime,
       endTime: form.endTime,
       description: form.description

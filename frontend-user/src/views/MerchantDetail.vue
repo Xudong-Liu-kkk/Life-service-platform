@@ -50,12 +50,10 @@
       <div class="coupon-list">
         <div v-for="c in coupons" :key="c.id" class="coupon-item">
           <div>
-            <span class="coupon-v">
-              <template v-if="c.type === 2">{{ c.discountValue }}折</template>
-              <template v-else>&yen;{{ c.discountValue }}</template>
-            </span>
+            <span class="coupon-v">&yen;{{ c.discountValue }}</span>
             <span style="font-size:14px;font-weight:500;margin-left:8px">{{ c.title }}</span>
-            <span v-if="c.type === 1 && c.threshold > 0" style="color:#999;font-size:12px"> 满{{ c.threshold }}减{{ c.discountValue }}</span>
+            <span v-if="c.type === 2" style="color:#ee0a24;font-size:11px;margin-left:4px">秒杀</span>
+            <span v-if="c.threshold > 0" style="color:#999;font-size:12px;margin-left:4px">满{{ c.threshold }}减{{ c.discountValue }}</span>
           </div>
           <van-button size="small" type="danger" @click="handleClaim(c.id)">立即领取</van-button>
         </div>
