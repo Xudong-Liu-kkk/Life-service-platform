@@ -4,17 +4,29 @@
     <div class="app-content">
       <router-view />
     </div>
-    <van-tabbar v-model="activeTab" route>
-      <van-tabbar-item icon="home-o" to="/">首页</van-tabbar-item>
-      <van-tabbar-item icon="add-o" to="/post/create">发布</van-tabbar-item>
-      <van-tabbar-item icon="user-o" to="/profile">我的</van-tabbar-item>
+    <van-tabbar v-model="activeTab">
+      <van-tabbar-item icon="home-o" @click="$router.push('/')">首页</van-tabbar-item>
+      <van-tabbar-item icon="add-o" @click="$router.push('/post/create')">发布</van-tabbar-item>
+      <van-tabbar-item icon="user-o" @click="$router.push('/profile')">我的</van-tabbar-item>
     </van-tabbar>
   </div>
 </template>
 
 <script setup>
-import { ref } from 'vue'
+import { ref, watch } from 'vue'
+import { useRoute } from 'vue-router'
+
+const route = useRoute()
 const activeTab = ref(0)
+
+// 根据当前路由同步高亮
+watch(() => route.path, (path) => {
+  if (path === '/' || path.startsWith('/post/') && path !== '/post/create') activeTab.value = 0
+  else if (path === '/post/create') activeTab.value = 1
+  else if (path.startsWith('/profile') || path.startsWith('/my/')) activeTab.value = 2
+  else if (path.startsWith('/merchant')) activeTab.value = 0
+  else activeTab.value = 0
+}, { immediate: true })
 </script>
 
 <style>

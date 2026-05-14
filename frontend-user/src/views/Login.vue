@@ -63,8 +63,7 @@ async function handleLogin() {
     })
     localStorage.setItem('accessToken', res.data.accessToken)
     localStorage.setItem('refreshToken', res.data.refreshToken)
-    // 直接跳首页，红点效果由首页内容体现
-    location.href = '/'
+    router.push('/')
   } catch (err) {
     errorMsg.value = err.message || '手机号或密码错误'
   } finally {
