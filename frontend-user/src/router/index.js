@@ -16,12 +16,14 @@ const Admin = () => import('../views/Admin.vue')
 const MapPicker = () => import('../views/MapPicker.vue')
 const PostCreate = () => import('../views/PostCreate.vue')
 const PostDetail = () => import('../views/PostDetail.vue')
+const CouponManage = () => import('../views/CouponManage.vue')
 
 const routes = [
   { path: '/login',              name: 'Login',           component: Login,           meta: { noAuth: true } },
   { path: '/register',           name: 'Register',        component: Register,        meta: { noAuth: true } },
   { path: '/',                   name: 'Home',            component: Home },
   { path: '/post/create',        name: 'PostCreate',      component: PostCreate },
+  { path: '/coupon/manage',      name: 'CouponManage',    component: CouponManage },
   { path: '/post/:id',           name: 'PostDetail',      component: PostDetail },
   { path: '/profile',            name: 'Profile',         component: Profile },
   { path: '/my/merchants',       name: 'MyMerchants',     component: MyMerchants },

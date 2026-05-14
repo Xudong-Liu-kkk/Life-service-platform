@@ -15,7 +15,7 @@
         <van-empty description="还没有商家，快去入驻吧" />
       </div>
 
-      <van-cell v-for="item in merchants" :key="item.id" is-link @click="goDetail(item.id)">
+      <van-cell v-for="item in merchants" :key="item.id" @click="goDetail(item.id)">
         <template #title>
           <span>{{ item.name }}</span>
           <van-tag
@@ -24,7 +24,12 @@
           >{{ item.status === 1 ? '已通过' : item.status === 2 ? '已拒绝' : '审核中' }}</van-tag>
         </template>
         <template #label>
-          <span>{{ item.categoryName }} · {{ item.address }}</span>
+          <div>{{ item.categoryName }} · {{ item.address }}</div>
+          <div class="actions" @click.stop>
+            <van-button size="mini" type="primary" plain @click="goDetail(item.id)">详情</van-button>
+            <van-button size="mini" type="warning" plain @click="$router.push(`/coupon/manage?merchantId=${item.id}`)">优惠券</van-button>
+            <van-button size="mini" plain @click="$router.push(`/merchant/${item.id}/edit`)">编辑</van-button>
+          </div>
         </template>
       </van-cell>
     </div>
@@ -61,4 +66,5 @@ function goDetail(id) {
 <style scoped>
 .page { min-height:100vh; background:#f7f8fa; }
 .content { padding: 16px; }
+.actions { display:flex; gap:6px; margin-top:8px; }
 </style>
