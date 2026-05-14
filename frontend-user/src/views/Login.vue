@@ -42,7 +42,7 @@
 <script setup>
 import { ref, reactive } from 'vue'
 import { useRouter } from 'vue-router'
-import { showSuccessToast, showFailToast } from 'vant'
+import { showDialog } from 'vant'
 import { loginApi } from '../api/user'
 
 const router = useRouter()
@@ -62,10 +62,10 @@ async function handleLogin() {
     })
     localStorage.setItem('accessToken', res.data.accessToken)
     localStorage.setItem('refreshToken', res.data.refreshToken)
-    showSuccessToast('登录成功')
+    await showDialog({ title: '登录成功', message: '欢迎回来！' })
     router.push('/')
   } catch (err) {
-    showFailToast(err.message || '登录失败')
+    showDialog({ title: '登录失败', message: err.message || '手机号或密码错误' })
   } finally {
     loading.value = false
   }
