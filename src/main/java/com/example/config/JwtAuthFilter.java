@@ -107,7 +107,8 @@ public class JwtAuthFilter extends OncePerRequestFilter {
                 || uri.startsWith("/api/coupon")
                 || uri.startsWith("/api/post")
                 || (uri.startsWith("/api/user/") && !"/api/user/profile".equals(uri))
-                || uri.startsWith("/api/follow"))) {
+                || uri.startsWith("/api/follow")
+                || uri.startsWith("/api/search"))) {
             return false;
         }
         return true;
