@@ -1,11 +1,14 @@
 import axios from 'axios'
 import router from '../router'
 
-// 创建 Axios 实例
 const request = axios.create({
-  baseURL: '/api',      // Vite 代理转发到后端
+  baseURL: '/api',
   timeout: 10000,
 })
+
+// 标记是否正在刷新 token
+let refreshing = false
+let refreshQueue = []
 
 // 请求拦截器：自动携带 access_token
 request.interceptors.request.use(
@@ -19,27 +22,74 @@ request.interceptors.request.use(
   (error) => Promise.reject(error)
 )
 
-// 响应拦截器：处理 token 过期
+// 响应拦截器：处理 token 过期 → 自动刷新
 request.interceptors.response.use(
   (response) => {
     const res = response.data
-    // 后端返回 401 → token 过期
     if (res.code === 401) {
-      localStorage.removeItem('accessToken')
-      localStorage.removeItem('refreshToken')
-      router.push('/login')
-      return Promise.reject(new Error(res.message))
+      return handle401(response.config)
     }
     return res
   },
   (error) => {
     if (error.response && error.response.status === 401) {
-      localStorage.removeItem('accessToken')
-      localStorage.removeItem('refreshToken')
-      router.push('/login')
+      return handle401(error.config)
     }
     return Promise.reject(error)
   }
 )
+
+async function handle401(failedConfig) {
+  // 避免并发刷新
+  if (refreshing) {
+    return new Promise((resolve) => {
+      refreshQueue.push((token) => {
+        failedConfig.headers.Authorization = `Bearer ${token}`
+        resolve(request(failedConfig))
+      })
+    })
+  }
+
+  refreshing = true
+  const refreshToken = localStorage.getItem('refreshToken')
+
+  if (!refreshToken) {
+    refreshing = false
+    clearAndRedirect()
+    return Promise.reject(new Error('请登录'))
+  }
+
+  try {
+    const res = await axios.post('/api/user/refresh', null, {
+      headers: {
+        'Content-Type': 'application/json',
+        'Refresh-Token': refreshToken
+      }
+    })
+
+    if (res.data.code === 200) {
+      const newToken = res.data.data.accessToken
+      localStorage.setItem('accessToken', newToken)
+
+      // 重放队列中的请求
+      refreshQueue.forEach(cb => cb(newToken))
+      refreshQueue = []
+
+      // 重试原请求
+      failedConfig.headers.Authorization = `Bearer ${newToken}`
+      return request(failedConfig)
+    }
+  } catch (e) { /* refresh failed */ }
+  finally { refreshing = false }
+
+  clearAndRedirect()
+  return Promise.reject(new Error('登录已过期'))
+}
+
+function clearAndRedirect() {
+  localStorage.removeItem('accessToken')
+  localStorage.removeItem('refreshToken')
+  router.push('/login')
+}
 
 export default request
