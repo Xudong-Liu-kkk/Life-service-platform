@@ -18,8 +18,10 @@ const PostCreate = () => import('../views/PostCreate.vue')
 const PostDetail = () => import('../views/PostDetail.vue')
 const CouponManage = () => import('../views/CouponManage.vue')
 const UserProfile = () => import('../views/UserProfile.vue')
+const SearchResult = () => import('../views/SearchResult.vue')
 
 const routes = [
+  { path: '/search',             name: 'SearchResult',    component: SearchResult },
   { path: '/user/:id',           name: 'UserProfile',     component: UserProfile },
   { path: '/login',              name: 'Login',           component: Login,           meta: { noAuth: true } },
   { path: '/register',           name: 'Register',        component: Register,        meta: { noAuth: true } },
@@ -50,12 +52,16 @@ router.beforeEach((to, from, next) => {
   // 白名单路径直接放行
   if (to.meta.noAuth) {
     next()
-  } else if (!accessToken) {
+    return
+  }
+
+  if (!accessToken) {
     // 未登录，跳转登录页
     next('/login')
-  } else {
-    next()
+    return
   }
+
+  next()
 })
 
 export default router

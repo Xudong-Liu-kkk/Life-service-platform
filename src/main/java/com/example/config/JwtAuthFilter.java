@@ -100,7 +100,14 @@ public class JwtAuthFilter extends OncePerRequestFilter {
             return false;
         }
         // GET 请求的商家/评价/优惠券/笔记/用户主页/关注列表公开
-        if ("GET".equalsIgnoreCase(method) && (uri.startsWith("/api/merchant") || uri.startsWith("/api/review") || uri.startsWith("/api/coupon") || uri.startsWith("/api/post") || uri.startsWith("/api/user/") || uri.startsWith("/api/follow"))) {
+        // 但个人中心接口 /api/user/profile 仍然需要登录态
+        if ("GET".equalsIgnoreCase(method)
+                && (uri.startsWith("/api/merchant")
+                || uri.startsWith("/api/review")
+                || uri.startsWith("/api/coupon")
+                || uri.startsWith("/api/post")
+                || (uri.startsWith("/api/user/") && !"/api/user/profile".equals(uri))
+                || uri.startsWith("/api/follow"))) {
             return false;
         }
         return true;

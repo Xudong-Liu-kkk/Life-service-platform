@@ -3,19 +3,13 @@ package com.example.service;
 import com.example.vo.SearchKeywordVO;
 
 import java.util.List;
+import java.util.Map;
 
-/**
- * 搜索服务接口
- */
 public interface SearchService {
 
-    /**
-     * 获取热门搜索关键词（前 N 个）
-     */
     List<SearchKeywordVO> getHotKeywords(int limit);
-
-    /**
-     * 记录搜索关键词（搜索次数 +1）
-     */
     void recordSearch(String keyword);
+
+    /** 统一搜索：商户 + 笔记 + 用户 */
+    Map<String, Object> searchAll(String keyword, int page, int size);
 }

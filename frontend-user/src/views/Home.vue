@@ -47,9 +47,12 @@
 
 <script setup>
 import { ref, onMounted } from 'vue'
+import { useRouter } from 'vue-router'
 import { showToast } from 'vant'
 import { getCategoriesApi } from '../api/merchant'
 import request from '../api/request'
+
+const router = useRouter()
 
 const categories = ref([])
 const posts = ref([])
@@ -67,7 +70,9 @@ onMounted(async () => {
   loadFeed()
 })
 
-function handleSearch() { page.value = 1; posts.value = []; finished.value = false; loadFeed() }
+function handleSearch() {
+  if (keyword.value) router.push(`/search?q=${encodeURIComponent(keyword.value)}`)
+}
 
 async function loadFeed() {
   if (loadingMore.value || finished.value) return

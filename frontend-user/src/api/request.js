@@ -60,10 +60,12 @@ async function handle401(failedConfig) {
   }
 
   try {
+    const expiredAccessToken = localStorage.getItem('accessToken')
     const res = await axios.post('/api/user/refresh', null, {
       headers: {
         'Content-Type': 'application/json',
-        'Refresh-Token': refreshToken
+        'Refresh-Token': refreshToken,
+        ...(expiredAccessToken ? { Authorization: `Bearer ${expiredAccessToken}` } : {})
       }
     })
 

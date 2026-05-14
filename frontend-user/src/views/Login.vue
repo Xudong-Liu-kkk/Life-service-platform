@@ -61,8 +61,9 @@ async function handleLogin() {
       phone: form.phone,
       password: form.password
     })
-    localStorage.setItem('accessToken', res.data.accessToken)
-    localStorage.setItem('refreshToken', res.data.refreshToken)
+    const tokenData = res.data || res
+    localStorage.setItem('accessToken', tokenData.accessToken)
+    localStorage.setItem('refreshToken', tokenData.refreshToken)
     router.push('/')
   } catch (err) {
     errorMsg.value = err.message || '手机号或密码错误'
