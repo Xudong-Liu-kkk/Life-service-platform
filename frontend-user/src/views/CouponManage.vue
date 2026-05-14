@@ -47,9 +47,7 @@
     </van-popup>
 
     <!-- 类型选择 -->
-    <van-popup v-model:show="showTypePicker" position="bottom" round>
-      <van-picker :columns="typeOptions" value-key="label" @confirm="onTypeConfirm" @cancel="showTypePicker = false" />
-    </van-popup>
+    <van-action-sheet v-model:show="showTypePicker" title="选择类型" :actions="typeActions" @select="onTypeSelect" />
   </div>
 </template>
 
@@ -70,9 +68,9 @@ const showCreate = ref(false)
 const showTypePicker = ref(false)
 
 const typeMap = { 1: '代金券', 2: '折扣券', 3: '团购套餐', 4: '秒杀券' }
-const typeOptions = [
-  { label: '代金券', value: 1 }, { label: '折扣券', value: 2 },
-  { label: '团购套餐', value: 3 }, { label: '秒杀券', value: 4 }
+const typeActions = [
+  { name: '代金券', value: 1 }, { name: '折扣券', value: 2 },
+  { name: '团购套餐', value: 3 }, { name: '秒杀券', value: 4 }
 ]
 
 const form = reactive({
@@ -90,8 +88,8 @@ async function loadCoupons() {
   } catch { showToast('加载失败') } finally { loading.value = false }
 }
 
-function onTypeConfirm({ selectedOptions }) {
-  form.type = selectedOptions[0].value
+function onTypeSelect(action) {
+  form.type = action.value
   showTypePicker.value = false
 }
 
