@@ -23,6 +23,8 @@ public class MerchantVO {
     private String images;
     private java.math.BigDecimal latitude;
     private java.math.BigDecimal longitude;
+    private Double avgRating;
+    private Integer reviewCount;
     private Integer status;
     private LocalDateTime createdAt;
 

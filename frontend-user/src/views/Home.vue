@@ -16,7 +16,10 @@
         <!-- 笔记卡片 -->
         <div class="post-card" v-for="item in posts" :key="item.id" @click="$router.push(item._merchant ? `/merchant/${item.id}` : `/post/${item.id}`)">
           <template v-if="item._merchant">
+            <van-image v-if="item.coverImage" :src="item.coverImage" width="100%" height="160" fit="cover" radius="8" class="post-cover" />
             <h3 class="post-title">{{ item.title }}</h3>
+            <van-rate :model-value="item.avgRating||0" :size="14" readonly style="margin-bottom:4px" />
+            <span style="font-size:12px;color:#f5a623">{{ (item.avgRating||0).toFixed(1) }}分</span>
             <p class="post-content">{{ item.content }}</p>
             <van-tag type="primary" size="small">{{ item.userName }}</van-tag>
           </template>
@@ -87,7 +90,8 @@ async function loadFeed() {
       const data = res.data
       posts.value.push(...(data.records || []).map(m => ({
         id: m.id, _merchant: true, title: m.name, content: m.address,
-        coverImage: m.coverImage, userName: m.categoryName, likeCount: 0, viewCount: 0, liked: false
+        coverImage: m.coverImage, userName: m.categoryName, avgRating: m.avgRating,
+        likeCount: 0, viewCount: 0, liked: false
       })))
       if (!data.records || data.records.length < 10) finished.value = true
     } else {

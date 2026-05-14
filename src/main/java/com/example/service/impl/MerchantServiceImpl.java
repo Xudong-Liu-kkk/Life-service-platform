@@ -8,6 +8,7 @@ import com.example.entity.Category;
 import com.example.entity.Merchant;
 import com.example.mapper.CategoryMapper;
 import com.example.mapper.MerchantMapper;
+import com.example.mapper.ReviewMapper;
 import com.example.service.MerchantService;
 import com.example.vo.CategoryVO;
 import com.example.vo.MerchantVO;
@@ -28,6 +29,9 @@ public class MerchantServiceImpl implements MerchantService {
 
     @Autowired
     private CategoryMapper categoryMapper;
+
+    @Autowired
+    private ReviewMapper reviewMapper;
 
     @Override
     public MerchantVO create(MerchantCreateDTO dto, Long userId) {
@@ -157,11 +161,28 @@ public class MerchantServiceImpl implements MerchantService {
                 .closingTime(merchant.getClosingTime())
                 .description(merchant.getDescription())
                 .coverImage(merchant.getCoverImage())
+                .avgRating(computeAvgRating(merchant.getId()))
+                .reviewCount(computeReviewCount(merchant.getId()))
                 .images(merchant.getImages())
                 .latitude(merchant.getLatitude())
                 .longitude(merchant.getLongitude())
                 .status(merchant.getStatus())
                 .createdAt(merchant.getCreatedAt())
                 .build();
+    }
+
+    private Double computeAvgRating(Long merchantId) {
+        var reviews = reviewMapper.selectList(
+                new LambdaQueryWrapper<com.example.entity.Review>()
+                        .eq(com.example.entity.Review::getMerchantId, merchantId));
+        if (reviews.isEmpty()) return 0.0;
+        double avg = reviews.stream().mapToInt(com.example.entity.Review::getRating).average().orElse(0);
+        return Math.round(avg * 10.0) / 10.0;
+    }
+
+    private Integer computeReviewCount(Long merchantId) {
+        return Math.toIntExact(reviewMapper.selectCount(
+                new LambdaQueryWrapper<com.example.entity.Review>()
+                        .eq(com.example.entity.Review::getMerchantId, merchantId)));
     }
 }
