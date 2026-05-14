@@ -42,6 +42,7 @@
 <script setup>
 import { ref, reactive } from 'vue'
 import { useRouter } from 'vue-router'
+import { showSuccessToast, showFailToast } from 'vant'
 import { loginApi } from '../api/user'
 
 const router = useRouter()
@@ -61,9 +62,10 @@ async function handleLogin() {
     })
     localStorage.setItem('accessToken', res.data.accessToken)
     localStorage.setItem('refreshToken', res.data.refreshToken)
+    showSuccessToast('登录成功')
     router.push('/')
   } catch (err) {
-    showToast(err.message || '登录失败')
+    showFailToast(err.message || '登录失败')
   } finally {
     loading.value = false
   }
