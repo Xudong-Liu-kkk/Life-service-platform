@@ -15,7 +15,12 @@
         </div>
         <h2>{{ post.title }}</h2>
         <p class="content">{{ post.content }}</p>
-        <van-image v-if="post.coverImage" :src="post.coverImage" width="100%" fit="cover" radius="8" style="margin:12px 0" />
+        <!-- 图片展示 -->
+        <div class="image-grid" v-if="imageUrls.length > 0">
+          <van-image v-for="(url, i) in imageUrls" :key="i" :src="url"
+            width="32%" height="120" fit="cover" radius="6" class="grid-img"
+            @click="previewImages(i)" />
+        </div>
 
         <van-cell v-if="post.merchantId" title="关联商家" is-link :value="post.merchantName"
           @click="$router.push(`/merchant/${post.merchantId}`)" />
@@ -31,15 +36,25 @@
 </template>
 
 <script setup>
-import { ref, onMounted } from 'vue'
+import { ref, computed, onMounted } from 'vue'
 import { useRoute } from 'vue-router'
-import { showToast } from 'vant'
+import { showToast, ImagePreview } from 'vant'
 import request from '../api/request'
 
 const route = useRoute()
 const post = ref({})
 const loading = ref(true)
 const defaultAvatar = 'https://fastly.jsdelivr.net/npm/@vant/assets/cat.jpeg'
+
+const imageUrls = computed(() => {
+  try {
+    return JSON.parse(post.value.images || '[]')
+  } catch { return post.value.coverImage ? [post.value.coverImage] : [] }
+})
+
+function previewImages(startIndex) {
+  ImagePreview({ images: imageUrls.value, startPosition: startIndex })
+}
 
 onMounted(async () => {
   try {
@@ -68,4 +83,6 @@ async function handleLike() {
 .content { font-size:15px; line-height:1.8; color:#333; white-space:pre-wrap; }
 .actions { display:flex; align-items:center; gap:20px; margin-top:16px; padding-top:16px; border-top:1px solid #f0f0f0; }
 .view-count { font-size:13px; color:#999; }
+.image-grid { display:flex; flex-wrap:wrap; gap:2%; margin:12px 0; }
+.grid-img { cursor:pointer; }
 </style>
