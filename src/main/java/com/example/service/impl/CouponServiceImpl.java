@@ -33,6 +33,9 @@ public class CouponServiceImpl implements CouponService {
     @Autowired
     private MerchantMapper merchantMapper;
 
+    @Autowired
+    private org.springframework.jdbc.core.JdbcTemplate jdbcTemplate;
+
     @Override
     public CouponVO create(CouponCreateDTO dto, Long userId) {
         // 验证商家属于当前用户
@@ -73,9 +76,10 @@ public class CouponServiceImpl implements CouponService {
 
     private Boolean isClaimed(Long couponId, Long userId) {
         if (userId == null) return false;
-        return userCouponMapper.selectCount(new LambdaQueryWrapper<UserCoupon>()
-                .eq(UserCoupon::getUserId, userId)
-                .eq(UserCoupon::getCouponId, couponId)) > 0;
+        Integer cnt = jdbcTemplate.queryForObject(
+                "SELECT COUNT(*) FROM user_coupon WHERE user_id=? AND coupon_id=?",
+                Integer.class, userId, couponId);
+        return cnt != null && cnt > 0;
     }
 
     @Override
@@ -115,21 +119,17 @@ public class CouponServiceImpl implements CouponService {
 
     @Override
     public List<CouponVO> listMyCoupons(Long userId) {
-        // 用户已领的优惠券 ID
-        List<UserCoupon> myCoupons = userCouponMapper.selectList(
-                new LambdaQueryWrapper<UserCoupon>()
-                        .eq(UserCoupon::getUserId, userId)
-                        .orderByDesc(UserCoupon::getCreatedAt));
-
-        Set<Long> couponIds = myCoupons.stream()
-                .map(UserCoupon::getCouponId)
-                .collect(Collectors.toSet());
+        // 用 JdbcTemplate 直接查
+        List<Long> couponIds = jdbcTemplate.queryForList(
+                "SELECT coupon_id FROM user_coupon WHERE user_id=? ORDER BY created_at DESC",
+                Long.class, userId);
 
         if (couponIds.isEmpty()) return List.of();
 
-        List<Coupon> coupons = couponMapper.selectBatchIds(couponIds);
+        Set<Long> idSet = new java.util.HashSet<>(couponIds);
+        List<Coupon> coupons = couponMapper.selectBatchIds(idSet);
         return coupons.stream()
-                .map(c -> buildCouponVO(c, couponIds.contains(c.getId())))
+                .map(c -> buildCouponVO(c, idSet.contains(c.getId())))
                 .collect(Collectors.toList());
     }
 
