@@ -3,8 +3,8 @@
     <van-sticky>
       <van-search v-model="keyword" placeholder="搜索笔记" shape="round" @search="handleSearch" />
       <div class="category-row">
-        <div class="cat-item" :class="{ active: !activeCat }" @click="activeCat = null">推荐</div>
-        <div class="cat-item" v-for="c in categories" :key="c.id" :class="{ active: activeCat === c.id }" @click="activeCat = c.id">{{ c.name }}</div>
+        <div class="cat-item" :class="{ active: !activeCat }" @click="selectCat(null)">推荐</div>
+        <div class="cat-item" v-for="c in categories" :key="c.id" :class="{ active: activeCat === c.id }" @click="selectCat(c.id)">{{ c.name }}</div>
       </div>
     </van-sticky>
 
@@ -13,21 +13,27 @@
       <van-empty v-else-if="posts.length === 0" description="还没有笔记，快来第一个分享" />
 
       <div class="feed-list" v-else>
-        <div class="post-card" v-for="item in posts" :key="item.id" @click="$router.push(`/post/${item.id}`)">
-          <div class="post-header">
-            <van-image round width="32" height="32" :src="item.userAvatar || defaultAvatar" fit="cover" />
-            <span class="post-user">{{ item.userName }}</span>
-          </div>
-          <h3 class="post-title">{{ item.title }}</h3>
-          <p class="post-content">{{ item.content?.substring(0, 120) }}{{ item.content?.length > 120 ? '...' : '' }}</p>
-          <van-image v-if="item.coverImage" :src="item.coverImage" width="100%" height="180" fit="cover" radius="8" class="post-cover" />
-          <div class="post-footer">
-            <span class="post-meta">
-              <van-icon name="good-job-o" :class="{ liked: item.liked }" /> {{ item.likeCount || 0 }}
-            </span>
-            <span class="post-meta"><van-icon name="eye-o" /> {{ item.viewCount || 0 }}</span>
-            <van-tag v-if="item.merchantName" type="warning" size="mini" plain>@{{ item.merchantName }}</van-tag>
-          </div>
+        <!-- 笔记卡片 -->
+        <div class="post-card" v-for="item in posts" :key="item.id" @click="$router.push(item._merchant ? `/merchant/${item.id}` : `/post/${item.id}`)">
+          <template v-if="item._merchant">
+            <h3 class="post-title">{{ item.title }}</h3>
+            <p class="post-content">{{ item.content }}</p>
+            <van-tag type="primary" size="small">{{ item.userName }}</van-tag>
+          </template>
+          <template v-else>
+            <div class="post-header">
+              <van-image round width="32" height="32" :src="item.userAvatar || defaultAvatar" fit="cover" />
+              <span class="post-user">{{ item.userName }}</span>
+            </div>
+            <h3 class="post-title">{{ item.title }}</h3>
+            <p class="post-content">{{ item.content?.substring(0, 120) }}{{ item.content?.length > 120 ? '...' : '' }}</p>
+            <van-image v-if="item.coverImage" :src="item.coverImage" width="100%" height="180" fit="cover" radius="8" class="post-cover" />
+            <div class="post-footer">
+              <span class="post-meta"><van-icon name="good-job-o" :class="{ liked: item.liked }" /> {{ item.likeCount || 0 }}</span>
+              <span class="post-meta"><van-icon name="eye-o" /> {{ item.viewCount || 0 }}</span>
+              <van-tag v-if="item.merchantName" type="warning" size="mini" plain>@{{ item.merchantName }}</van-tag>
+            </div>
+          </template>
         </div>
 
         <div class="load-more">
@@ -70,13 +76,31 @@ async function loadFeed() {
   else loadingMore.value = true
 
   try {
-    const res = await request.get('/post', { params: { page: page.value, size: 10 } })
-    posts.value.push(...(res.data.records || []))
-    if (res.data.records?.length < 10) finished.value = true
+    if (activeCat.value) {
+      // 选了分类 → 加载商家列表
+      const res = await request.get('/merchant', { params: { page: page.value, size: 10, categoryId: activeCat.value } })
+      const data = res.data
+      posts.value.push(...(data.records || []).map(m => ({
+        id: m.id, _merchant: true, title: m.name, content: m.address,
+        coverImage: m.coverImage, userName: m.categoryName, likeCount: 0, viewCount: 0, liked: false
+      })))
+      if (!data.records || data.records.length < 10) finished.value = true
+    } else {
+      // 推荐 → 加载笔记流
+      const res = await request.get('/post', { params: { page: page.value, size: 10 } })
+      posts.value.push(...(res.data.records || []))
+      if (!res.data.records || res.data.records.length < 10) finished.value = true
+    }
     page.value++
   } catch { showToast('加载失败') } finally {
     loading.value = loadingMore.value = refreshing.value = false
   }
+}
+
+function selectCat(catId) {
+  activeCat.value = catId
+  page.value = 1; posts.value = []; finished.value = false
+  loadFeed()
 }
 
 function onRefresh() { refreshing.value = true; page.value = 1; posts.value = []; finished.value = false; loadFeed() }
