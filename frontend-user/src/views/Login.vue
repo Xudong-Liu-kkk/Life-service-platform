@@ -42,7 +42,7 @@
 <script setup>
 import { ref, reactive } from 'vue'
 import { useRouter } from 'vue-router'
-import { showDialog } from 'vant'
+import { showToast } from 'vant'
 import { loginApi } from '../api/user'
 
 const router = useRouter()
@@ -62,10 +62,11 @@ async function handleLogin() {
     })
     localStorage.setItem('accessToken', res.data.accessToken)
     localStorage.setItem('refreshToken', res.data.refreshToken)
-    await showDialog({ title: '登录成功', message: '欢迎回来！' })
-    router.push('/')
+    showToast({ message: '登录成功', duration: 1500 })
+    // 等 toast 显示后再跳转，否则页面切换会把 toast 吞掉
+    setTimeout(() => router.push('/'), 800)
   } catch (err) {
-    showDialog({ title: '登录失败', message: err.message || '手机号或密码错误' })
+    showToast({ message: err.message || '手机号或密码错误', duration: 2000 })
   } finally {
     loading.value = false
   }
