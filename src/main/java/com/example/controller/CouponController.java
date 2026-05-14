@@ -1,7 +1,7 @@
 package com.example.controller;
+import com.example.common.UserContext;
 
 import com.example.common.Result;
-import com.example.config.AuthInterceptor;
 import com.example.dto.CouponCreateDTO;
 import com.example.service.CouponService;
 import com.example.vo.CouponVO;
@@ -24,7 +24,7 @@ public class CouponController {
     @PostMapping
     public Result<CouponVO> create(@Valid @RequestBody CouponCreateDTO dto,
                                    HttpServletRequest request) {
-        Long userId = (Long) request.getAttribute(AuthInterceptor.USER_ID_ATTR);
+        Long userId = UserContext.getUserId();
         return Result.ok("创建成功", couponService.create(dto, userId));
     }
 
@@ -37,14 +37,14 @@ public class CouponController {
     }
 
     private Long tryGetUserId(HttpServletRequest request) {
-        try { return (Long) request.getAttribute(AuthInterceptor.USER_ID_ATTR); }
+        try { return UserContext.getUserId(); }
         catch (Exception e) { return null; }
     }
 
     /** 用户领取优惠券 */
     @PostMapping("/{id}/claim")
     public Result<?> claim(@PathVariable Long id, HttpServletRequest request) {
-        Long userId = (Long) request.getAttribute(AuthInterceptor.USER_ID_ATTR);
+        Long userId = UserContext.getUserId();
         couponService.claim(id, userId);
         return Result.ok("领取成功");
     }
@@ -52,7 +52,7 @@ public class CouponController {
     /** 我的优惠券 */
     @GetMapping("/my")
     public Result<List<CouponVO>> listMyCoupons(HttpServletRequest request) {
-        Long userId = (Long) request.getAttribute(AuthInterceptor.USER_ID_ATTR);
+        Long userId = UserContext.getUserId();
         return Result.ok(couponService.listMyCoupons(userId));
     }
 
@@ -67,7 +67,7 @@ public class CouponController {
     /** 删除优惠券 */
     @DeleteMapping("/{id}")
     public Result<?> delete(@PathVariable Long id, HttpServletRequest request) {
-        Long userId = (Long) request.getAttribute(AuthInterceptor.USER_ID_ATTR);
+        Long userId = UserContext.getUserId();
         couponService.delete(id, userId);
         return Result.ok("删除成功");
     }

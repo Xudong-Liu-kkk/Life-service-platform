@@ -1,4 +1,5 @@
 package com.example.controller;
+import com.example.common.UserContext;
 
 import com.example.common.Result;
 import com.example.service.SearchService;

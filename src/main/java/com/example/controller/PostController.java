@@ -1,8 +1,8 @@
 package com.example.controller;
+import com.example.common.UserContext;
 
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.example.common.Result;
-import com.example.config.AuthInterceptor;
 import com.example.dto.PostCreateDTO;
 import com.example.service.PostService;
 import com.example.vo.PostVO;
@@ -23,7 +23,7 @@ public class PostController {
     @PostMapping
     public Result<PostVO> create(@Valid @RequestBody PostCreateDTO dto,
                                   HttpServletRequest request) {
-        Long userId = (Long) request.getAttribute(AuthInterceptor.USER_ID_ATTR);
+        Long userId = UserContext.getUserId();
         return Result.ok("发表成功", postService.create(dto, userId));
     }
 
@@ -51,7 +51,7 @@ public class PostController {
             @RequestParam(defaultValue = "1") int page,
             @RequestParam(defaultValue = "10") int size,
             HttpServletRequest request) {
-        Long userId = (Long) request.getAttribute(AuthInterceptor.USER_ID_ATTR);
+        Long userId = UserContext.getUserId();
         return Result.ok(postService.listMyPosts(userId, page, size));
     }
 
@@ -59,7 +59,7 @@ public class PostController {
     @PostMapping("/{id}/like")
     public Result<Map<String, Object>> toggleLike(@PathVariable Long id,
                                                    HttpServletRequest request) {
-        Long userId = (Long) request.getAttribute(AuthInterceptor.USER_ID_ATTR);
+        Long userId = UserContext.getUserId();
         boolean liked = postService.toggleLike(id, userId);
         return Result.ok(Map.of("liked", liked));
     }
@@ -67,14 +67,14 @@ public class PostController {
     /** 删除笔记 */
     @DeleteMapping("/{id}")
     public Result<?> delete(@PathVariable Long id, HttpServletRequest request) {
-        Long userId = (Long) request.getAttribute(AuthInterceptor.USER_ID_ATTR);
+        Long userId = UserContext.getUserId();
         postService.delete(id, userId);
         return Result.ok("删除成功");
     }
 
     private Long tryGetUserId(HttpServletRequest request) {
         try {
-            return (Long) request.getAttribute(AuthInterceptor.USER_ID_ATTR);
+            return UserContext.getUserId();
         } catch (Exception e) { return null; }
     }
 }

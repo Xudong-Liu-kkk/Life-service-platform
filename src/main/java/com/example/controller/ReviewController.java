@@ -1,8 +1,8 @@
 package com.example.controller;
+import com.example.common.UserContext;
 
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.example.common.Result;
-import com.example.config.AuthInterceptor;
 import com.example.dto.ReviewCreateDTO;
 import com.example.service.ReviewService;
 import com.example.vo.ReviewVO;
@@ -27,7 +27,7 @@ public class ReviewController {
     @PostMapping
     public Result<ReviewVO> create(@Valid @RequestBody ReviewCreateDTO dto,
                                    HttpServletRequest request) {
-        Long userId = (Long) request.getAttribute(AuthInterceptor.USER_ID_ATTR);
+        Long userId = UserContext.getUserId();
         ReviewVO vo = reviewService.create(dto, userId);
         return Result.ok("评价发表成功", vo);
     }
@@ -48,8 +48,8 @@ public class ReviewController {
      */
     @DeleteMapping("/{id}")
     public Result<?> delete(@PathVariable Long id, HttpServletRequest request) {
-        Long userId = (Long) request.getAttribute(AuthInterceptor.USER_ID_ATTR);
-        Integer role = (Integer) request.getAttribute(AuthInterceptor.USER_ROLE_ATTR);
+        Long userId = UserContext.getUserId();
+        Integer role = UserContext.getRole();
         reviewService.delete(id, userId, role);
         return Result.ok("删除成功");
     }

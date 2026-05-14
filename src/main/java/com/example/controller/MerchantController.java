@@ -1,8 +1,8 @@
 package com.example.controller;
+import com.example.common.UserContext;
 
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.example.common.Result;
-import com.example.config.AuthInterceptor;
 import com.example.dto.MerchantCreateDTO;
 import com.example.service.MerchantService;
 import com.example.vo.CategoryVO;
@@ -38,7 +38,7 @@ public class MerchantController {
     @PostMapping
     public Result<MerchantVO> create(@Valid @RequestBody MerchantCreateDTO dto,
                                      HttpServletRequest request) {
-        Long userId = (Long) request.getAttribute(AuthInterceptor.USER_ID_ATTR);
+        Long userId = UserContext.getUserId();
         MerchantVO vo = merchantService.create(dto, userId);
         return Result.ok("入驻申请已提交，请等待审核", vo);
     }
@@ -72,7 +72,7 @@ public class MerchantController {
     public Result<MerchantVO> update(@PathVariable Long id,
                                      @Valid @RequestBody MerchantCreateDTO dto,
                                      HttpServletRequest request) {
-        Long userId = (Long) request.getAttribute(AuthInterceptor.USER_ID_ATTR);
+        Long userId = UserContext.getUserId();
         MerchantVO vo = merchantService.update(id, dto, userId);
         return Result.ok("修改成功", vo);
     }
