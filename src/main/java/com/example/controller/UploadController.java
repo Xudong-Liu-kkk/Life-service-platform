@@ -38,9 +38,10 @@ public class UploadController {
             }
             String newName = UUID.randomUUID().toString().replace("-", "") + ext;
 
-            // 按日期分目录
+            // 按日期分目录（相对于项目根目录）
             String dateDir = java.time.LocalDate.now().toString();
-            Path targetDir = Paths.get(uploadDir, dateDir);
+            Path projectRoot = Paths.get(System.getProperty("user.dir"));
+            Path targetDir = projectRoot.resolve(uploadDir).resolve(dateDir);
             Files.createDirectories(targetDir);
 
             // 保存文件

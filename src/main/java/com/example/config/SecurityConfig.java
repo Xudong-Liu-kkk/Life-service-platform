@@ -30,8 +30,9 @@ public class SecurityConfig implements WebMvcConfigurer {
     /** 静态资源映射——让上传的图片可通过 /uploads/xxx.jpg 访问 */
     @Override
     public void addResourceHandlers(ResourceHandlerRegistry registry) {
+        String projectRoot = System.getProperty("user.dir");
         registry.addResourceHandler("/uploads/**")
-                .addResourceLocations("file:uploads/");
+                .addResourceLocations("file:" + projectRoot + "/uploads/");
     }
 
     /** CORS——允许前端跨域访问 */
