@@ -12,8 +12,8 @@
         <p class="phone">{{ profile.phone?.replace(/(\d{3})\d{4}(\d{4})/, '$1****$2') }}</p>
 
         <div class="stats">
-          <div><strong>{{ profile.followerCount }}</strong><span>粉丝</span></div>
-          <div><strong>{{ profile.followingCount }}</strong><span>关注</span></div>
+          <div @click="$router.push(`/user/${profile.id}/follow?tab=followers`)"><strong>{{ profile.followerCount }}</strong><span>粉丝</span></div>
+          <div @click="$router.push(`/user/${profile.id}/follow`)"><strong>{{ profile.followingCount }}</strong><span>关注</span></div>
           <div><strong>{{ profile.likeCount }}</strong><span>获赞</span></div>
         </div>
 

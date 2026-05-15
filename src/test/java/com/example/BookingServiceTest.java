@@ -47,7 +47,7 @@ class BookingServiceTest {
         categoryMapper.insert(cat);
 
         var dto = new com.example.dto.MerchantCreateDTO();
-        dto.setName("预约测试店"); dto.setCategoryId(1L); dto.setAddress("测试"); dto.setPhone("010-00001111");
+        dto.setName("预约测试店"); dto.setCategoryId(1L); dto.setAddress("测试"); dto.setPhone("010-00001111"); dto.setCoverImage("test.jpg");
         var vo = merchantService.create(dto, merchantOwnerId);
         var m = merchantMapper.selectById(vo.getId());
         m.setStatus(1);

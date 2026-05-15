@@ -67,17 +67,38 @@ CREATE TABLE IF NOT EXISTS coupon (
     merchant_id    BIGINT        NOT NULL,
     title          VARCHAR(100)  NOT NULL,
     type           TINYINT       NOT NULL,
+    coupon_type    TINYINT       NOT NULL DEFAULT 0,
     discount_value DECIMAL(10,2) NOT NULL,
     threshold      DECIMAL(10,2) DEFAULT 0,
-    original_price DECIMAL(10,2) DEFAULT NULL,
-    total_qty      INT           NOT NULL DEFAULT -1,
-    sold_qty       INT           NOT NULL DEFAULT 0,
     start_time     TIMESTAMP     NOT NULL,
     end_time       TIMESTAMP     NOT NULL,
-    status         TINYINT       NOT NULL DEFAULT 0,
+    status         TINYINT       NOT NULL DEFAULT 1,
     description    TEXT          DEFAULT NULL,
     created_at     TIMESTAMP     NOT NULL DEFAULT CURRENT_TIMESTAMP,
     updated_at     TIMESTAMP     NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE TABLE IF NOT EXISTS seckill_coupon (
+    id             BIGINT        AUTO_INCREMENT PRIMARY KEY,
+    coupon_id      BIGINT        NOT NULL,
+    seckill_price  DECIMAL(10,2) NOT NULL,
+    total_qty      INT           NOT NULL,
+    start_time     TIMESTAMP     NOT NULL,
+    end_time       TIMESTAMP     NOT NULL,
+    status         TINYINT       NOT NULL DEFAULT 2,
+    created_at     TIMESTAMP     NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    updated_at     TIMESTAMP     NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE TABLE IF NOT EXISTS seckill_order (
+    id                BIGINT        NOT NULL PRIMARY KEY,
+    coupon_id         BIGINT        NOT NULL,
+    seckill_coupon_id BIGINT        NOT NULL,
+    user_id           BIGINT        NOT NULL,
+    seckill_price     DECIMAL(10,2) NOT NULL,
+    status            TINYINT       NOT NULL DEFAULT 0,
+    created_at        TIMESTAMP     NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    updated_at        TIMESTAMP     NOT NULL DEFAULT CURRENT_TIMESTAMP
 );
 
 CREATE TABLE IF NOT EXISTS user_coupon (

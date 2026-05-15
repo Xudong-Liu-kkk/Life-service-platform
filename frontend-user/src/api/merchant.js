@@ -10,6 +10,11 @@ export function getMerchantListApi(params) {
   return request.get('/merchant', { params })
 }
 
+/** 获取我的商家列表 */
+export function getMyMerchantListApi() {
+  return request.get('/merchant/my')
+}
+
 /** 获取商家详情 */
 export function getMerchantDetailApi(id) {
   return request.get(`/merchant/${id}`)

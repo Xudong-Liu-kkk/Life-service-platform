@@ -40,7 +40,7 @@
 import { ref, onMounted } from 'vue'
 import { useRouter } from 'vue-router'
 import { showToast } from 'vant'
-import { getMerchantListApi } from '../api/merchant'
+import { getMyMerchantListApi } from '../api/merchant'
 
 const router = useRouter()
 const merchants = ref([])
@@ -49,8 +49,8 @@ const loading = ref(false)
 onMounted(async () => {
   loading.value = true
   try {
-    const res = await getMerchantListApi({ page: 1, size: 100 })
-    merchants.value = res.data.records
+    const res = await getMyMerchantListApi()
+    merchants.value = res.data || []
   } catch {
     showToast('加载失败')
   } finally {

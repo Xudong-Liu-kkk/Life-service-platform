@@ -11,7 +11,11 @@ import java.math.BigDecimal;
 import java.time.LocalDateTime;
 
 /**
- * 优惠券/团购实体
+ * 优惠券实体 —— 支持普通券和秒杀券
+ * <p>
+ * couponType: 0=普通券（不限量，直接领取）, 1=秒杀券（限量，关联 seckill_coupon 表）
+ * type: 1=代金券, 2=折扣券（券的面值类别）
+ * </p>
  */
 @Data
 @EqualsAndHashCode(callSuper = true)
@@ -27,28 +31,22 @@ public class Coupon extends BaseEntity {
     /** 标题 */
     private String title;
 
-    /** 类型：1=代金券, 2=折扣券, 3=团购套餐 */
+    /** 券类别：1=代金券, 2=折扣券 */
     private Integer type;
 
-    /** 优惠面值/折扣率/团购价 */
+    /** 券类型：0=普通券, 1=秒杀券 */
+    private Integer couponType;
+
+    /** 优惠面值 / 折扣率 */
     private BigDecimal discountValue;
 
     /** 满减门槛 */
     private BigDecimal threshold;
 
-    /** 原价 */
-    private BigDecimal originalPrice;
-
-    /** 总数量（-1=不限量） */
-    private Integer totalQty;
-
-    /** 已领/已售数量 */
-    private Integer soldQty;
-
-    /** 开始时间 */
+    /** 有效期开始 */
     private LocalDateTime startTime;
 
-    /** 结束时间 */
+    /** 有效期结束 */
     private LocalDateTime endTime;
 
     /** 状态：0=已下架, 1=上架中 */

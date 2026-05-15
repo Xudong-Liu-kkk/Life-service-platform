@@ -25,6 +25,16 @@ spring:
       database: 1
       # password:  # 本地开发一般不设密码
 
+  # ==================== RabbitMQ ====================
+  rabbitmq:
+    host: localhost
+    port: 5672
+    virtual-host: /dianping
+    username: dianping
+    password: dianping
+    template:
+      delivery-mode: persistent
+
   # ==================== 文件上传 ====================
   servlet:
     multipart:

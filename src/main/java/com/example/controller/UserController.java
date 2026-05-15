@@ -84,4 +84,14 @@ public class UserController {
         String url = userService.uploadAvatar(userId, avatarUrl);
         return Result.ok("上传成功", url);
     }
+
+    /**
+     * 退出登录——清除服务端 refresh_token
+     */
+    @PostMapping("/logout")
+    public Result<?> logout(HttpServletRequest request) {
+        Long userId = UserContext.getUserId();
+        userService.logout(userId);
+        return Result.ok("已退出登录");
+    }
 }

@@ -28,6 +28,8 @@ public class MerchantCreateDTO {
     private LocalTime closingTime;
 
     private String description;
+
+    @NotBlank(message = "请上传封面图片")
     private String coverImage;
 
     /** 纬度 */

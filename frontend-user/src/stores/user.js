@@ -1,6 +1,6 @@
 import { defineStore } from 'pinia'
 import { ref } from 'vue'
-import { getProfileApi, updateProfileApi, uploadAvatarApi } from '../api/user'
+import { getProfileApi, updateProfileApi, uploadAvatarApi, logoutApi } from '../api/user'
 
 /**
  * 用户状态管理
@@ -36,8 +36,14 @@ export const useUserStore = defineStore('user', () => {
     return res.data
   }
 
-  /** 退出登录 */
-  function logout() {
+  /** 退出登录——清除服务端 refresh_token + 本地状态 */
+  async function logout() {
+    try {
+      // 通知服务端清除 refresh_token
+      await logoutApi()
+    } catch {
+      // 即使接口失败也要清除本地状态
+    }
     localStorage.removeItem('accessToken')
     localStorage.removeItem('refreshToken')
     userInfo.value = null

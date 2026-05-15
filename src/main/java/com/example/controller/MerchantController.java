@@ -58,6 +58,15 @@ public class MerchantController {
     }
 
     /**
+     * 我的商家列表
+     */
+    @GetMapping("/my")
+    public Result<List<MerchantVO>> listMine() {
+        Long userId = UserContext.getUserId();
+        return Result.ok(merchantService.listMine(userId));
+    }
+
+    /**
      * 商家详情
      */
     @GetMapping("/{id}")

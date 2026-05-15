@@ -40,4 +40,9 @@ public interface UserService {
      * 上传头像——返回头像 URL
      */
     String uploadAvatar(Long userId, String avatarUrl);
+
+    /**
+     * 退出登录——清除 Redis 中的 refresh_token
+     */
+    void logout(Long userId);
 }

@@ -71,6 +71,7 @@ class MerchantServiceTest {
         dto.setOpeningTime(java.time.LocalTime.of(9, 0));
         dto.setClosingTime(java.time.LocalTime.of(22, 0));
         dto.setDescription("这是一家测试餐厅");
+        dto.setCoverImage("test.jpg");
 
         MerchantVO vo = merchantService.create(dto, 1L);
 
@@ -91,6 +92,7 @@ class MerchantServiceTest {
         dto.setCategoryId(2L);
         dto.setAddress("上海市浦东新区测试路200号");
         dto.setPhone("021-87654321");
+        dto.setCoverImage("test.jpg");
 
         MerchantVO vo = merchantService.create(dto, 1L);
         assertNotNull(vo.getId());
@@ -119,10 +121,40 @@ class MerchantServiceTest {
         assertNotNull(result);
     }
 
+    @Test
+    @Order(6)
+    @DisplayName("我的商家——只返回当前用户创建的商家")
+    void testListMineOnlyReturnsCurrentUserMerchants() {
+        com.example.entity.Category cat = buildCategory("我的商家测试分类", 10);
+        categoryMapper.insert(cat);
+
+        MerchantCreateDTO mine = new MerchantCreateDTO();
+        mine.setName("当前用户的店");
+        mine.setCategoryId(cat.getId());
+        mine.setAddress("深圳市南山区测试路100号");
+        mine.setPhone("0755-12345678");
+        mine.setCoverImage("mine.jpg");
+        merchantService.create(mine, 1L);
+
+        MerchantCreateDTO dto = new MerchantCreateDTO();
+        dto.setName("其他用户的店");
+        dto.setCategoryId(cat.getId());
+        dto.setAddress("广州市天河区测试路300号");
+        dto.setPhone("020-12345678");
+        dto.setCoverImage("other.jpg");
+        merchantService.create(dto, 2L);
+
+        List<MerchantVO> myMerchants = merchantService.listMine(1L);
+
+        assertFalse(myMerchants.isEmpty());
+        assertTrue(myMerchants.stream().allMatch(m -> !"其他用户的店".equals(m.getName())));
+        assertTrue(myMerchants.stream().anyMatch(m -> "当前用户的店".equals(m.getName())));
+    }
+
     // ==================== 商家详情测试 ====================
 
     @Test
-    @Order(6)
+    @Order(7)
     @DisplayName("商家详情——正常查询")
     void testGetDetail() {
         MerchantVO vo = merchantService.getDetail(testMerchantId);
@@ -135,7 +167,7 @@ class MerchantServiceTest {
     // ==================== 修改商家测试 ====================
 
     @Test
-    @Order(7)
+    @Order(8)
     @DisplayName("修改商家信息——正常修改")
     void testUpdateMerchant() {
         MerchantCreateDTO dto = new MerchantCreateDTO();
@@ -144,6 +176,7 @@ class MerchantServiceTest {
         dto.setAddress("北京市朝阳区测试路100号");
         dto.setPhone("010-99999999");
         dto.setDescription("更新后的简介");
+        dto.setCoverImage("updated.jpg");
 
         MerchantVO vo = merchantService.update(testMerchantId, dto, 1L);
 

@@ -49,6 +49,7 @@ class CouponServiceTest {
     private static Long testUserId;
     private static Long testMerchantId;
     private static Long testCouponId;
+    private static Long testSeckillCouponId;
 
     @Test @Order(1) @DisplayName("准备——注册+入驻+审核")
     void setUp() {
@@ -61,7 +62,7 @@ class CouponServiceTest {
         categoryMapper.insert(cat);
 
         MerchantCreateDTO m = new MerchantCreateDTO();
-        m.setName("优惠券测试店"); m.setCategoryId(1L); m.setAddress("测试地址"); m.setPhone("010-11112222");
+        m.setName("优惠券测试店"); m.setCategoryId(1L); m.setAddress("测试地址"); m.setPhone("010-11112222"); m.setCoverImage("test.jpg");
         testMerchantId = merchantService.create(m, testUserId).getId();
         // 审核通过
         var merchant = merchantMapper.selectById(testMerchantId);
@@ -69,15 +70,15 @@ class CouponServiceTest {
         merchantMapper.updateById(merchant);
     }
 
-    @Test @Order(2) @DisplayName("创建优惠券")
-    void testCreateCoupon() {
+    @Test @Order(2) @DisplayName("创建普通优惠券")
+    void testCreateNormalCoupon() {
         CouponCreateDTO dto = new CouponCreateDTO();
         dto.setMerchantId(testMerchantId);
         dto.setTitle("满100减20代金券");
         dto.setType(1);
+        dto.setCouponType(0);  // 普通券
         dto.setDiscountValue(new BigDecimal("20"));
         dto.setThreshold(new BigDecimal("100"));
-        dto.setTotalQty(100);
         dto.setStartTime(LocalDateTime.now().minusDays(1));
         dto.setEndTime(LocalDateTime.now().plusDays(30));
         dto.setDescription("仅限堂食，不可与其他优惠叠加");
@@ -85,33 +86,78 @@ class CouponServiceTest {
         CouponVO vo = couponService.create(dto, testUserId);
         assertNotNull(vo.getId());
         assertEquals("满100减20代金券", vo.getTitle());
+        assertEquals(0, vo.getCouponType());
+        assertNull(vo.getSeckillInfo()); // 普通券无秒杀信息
         testCouponId = vo.getId();
     }
 
-    @Test @Order(3) @DisplayName("商家优惠券列表")
-    void testListByMerchant() {
-        List<CouponVO> list = couponService.listByMerchant(testMerchantId, null);
-        assertEquals(1, list.size());
-        assertEquals(testCouponId, list.get(0).getId());
+    @Test @Order(3) @DisplayName("创建秒杀优惠券")
+    void testCreateSeckillCoupon() {
+        CouponCreateDTO dto = new CouponCreateDTO();
+        dto.setMerchantId(testMerchantId);
+        dto.setTitle("9.9元秒杀汉堡套餐");
+        dto.setType(1);
+        dto.setCouponType(1);  // 秒杀券
+        dto.setDiscountValue(new BigDecimal("9.9"));
+        dto.setThreshold(new BigDecimal("0"));
+        dto.setStartTime(LocalDateTime.now().minusDays(1));
+        dto.setEndTime(LocalDateTime.now().plusDays(7));
+        dto.setDescription("限量100份，每人限抢一份");
+        dto.setSeckillPrice(new BigDecimal("9.9"));
+        dto.setSeckillTotalQty(100);
+        dto.setSeckillStartTime(LocalDateTime.now().minusHours(1));
+        dto.setSeckillEndTime(LocalDateTime.now().plusDays(3));
+
+        CouponVO vo = couponService.create(dto, testUserId);
+        assertNotNull(vo.getId());
+        assertEquals(1, vo.getCouponType());
+        assertNotNull(vo.getSeckillInfo()); // 秒杀券有秒杀信息
+        assertEquals(0, new BigDecimal("9.9").compareTo(vo.getSeckillInfo().getSeckillPrice()));
+        assertEquals(100, vo.getSeckillInfo().getTotalQty());
+        assertEquals(0, vo.getSeckillInfo().getSoldQty()); // 刚创建已抢0
+        testSeckillCouponId = vo.getId();
     }
 
-    @Test @Order(4) @DisplayName("用户领取优惠券")
-    void testClaim() {
+    @Test @Order(4) @DisplayName("商家优惠券列表（含普通券+秒杀券）")
+    void testListByMerchant() {
+        List<CouponVO> list = couponService.listByMerchant(testMerchantId, null);
+        assertEquals(2, list.size());
+        // 验证秒杀券包含秒杀信息
+        CouponVO seckillVo = list.stream().filter(v -> v.getCouponType() == 1).findFirst().orElse(null);
+        assertNotNull(seckillVo);
+        assertNotNull(seckillVo.getSeckillInfo());
+    }
+
+    @Test @Order(5) @DisplayName("用户领取普通优惠券")
+    void testClaimNormalCoupon() {
         couponService.claim(testCouponId, testUserId);
         // 二次领取出错
         assertThrows(BusinessException.class, () -> couponService.claim(testCouponId, testUserId));
     }
 
-    @Test @Order(5) @DisplayName("我的优惠券列表")
-    void testListMyCoupons() {
-        List<CouponVO> list = couponService.listMyCoupons(testUserId);
-        assertEquals(1, list.size());
-        assertTrue(list.get(0).getClaimed());
+    @Test @Order(6) @DisplayName("用户抢购秒杀券")
+    void testClaimSeckillCoupon() {
+        couponService.claim(testSeckillCouponId, testUserId);
+        // 验证已抢数量增加
+        List<CouponVO> list = couponService.listByMerchant(testMerchantId, testUserId);
+        CouponVO seckillVo = list.stream().filter(v -> v.getCouponType() == 1).findFirst().orElse(null);
+        assertNotNull(seckillVo);
+        assertEquals(1, seckillVo.getSeckillInfo().getSoldQty());
+        // 二次抢购出错
+        assertThrows(BusinessException.class, () -> couponService.claim(testSeckillCouponId, testUserId));
     }
 
-    @Test @Order(6) @DisplayName("删除优惠券")
+    @Test @Order(7) @DisplayName("我的优惠券列表（含普通券+秒杀券）")
+    void testListMyCoupons() {
+        List<CouponVO> list = couponService.listMyCoupons(testUserId);
+        assertEquals(2, list.size());
+        list.forEach(v -> assertTrue(v.getClaimed()));
+    }
+
+    @Test @Order(8) @DisplayName("删除优惠券（级联删除秒杀记录）")
     void testDelete() {
         couponService.delete(testCouponId, testUserId);
+        couponService.delete(testSeckillCouponId, testUserId);
         List<CouponVO> list = couponService.listByMerchant(testMerchantId, null);
         assertEquals(0, list.size());
     }

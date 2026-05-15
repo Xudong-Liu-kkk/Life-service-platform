@@ -34,4 +34,29 @@ watch(() => route.path, (path) => {
 body { font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif; background:#f7f8fa; color:#323233; }
 .app-layout { display:flex; flex-direction:column; min-height:100vh; }
 .app-content { flex:1; padding-bottom:50px; }
+.app-toast {
+  position: fixed;
+  left: 50%;
+  top: 50%;
+  z-index: 99999;
+  max-width: 70vw;
+  min-width: 96px;
+  padding: 8px 12px;
+  color: #fff;
+  font-size: 14px;
+  line-height: 20px;
+  text-align: center;
+  white-space: pre-wrap;
+  word-break: break-word;
+  background: rgba(0, 0, 0, .78);
+  border-radius: 8px;
+  opacity: 0;
+  pointer-events: none;
+  transform: translate(-50%, -50%) scale(.96);
+  transition: opacity .18s ease, transform .18s ease;
+}
+.app-toast.show {
+  opacity: 1;
+  transform: translate(-50%, -50%) scale(1);
+}
 </style>

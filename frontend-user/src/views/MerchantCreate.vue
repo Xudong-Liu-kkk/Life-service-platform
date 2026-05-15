@@ -23,9 +23,9 @@
         <van-field v-model="form.description" label="商家简介" type="textarea" rows="3"
           placeholder="介绍一下你的商家..." maxlength="500" show-word-limit />
 
-        <!-- 封面上传 -->
+        <!-- 封面上传（必填） -->
         <div class="upload-row">
-          <span class="upload-label">封面图片</span>
+          <span class="upload-label"><span class="required">*</span>封面图片</span>
           <van-uploader :after-read="handleCoverUpload" :max-count="1"
             v-model="coverList" @delete="form.coverImage = ''" />
         </div>
@@ -106,6 +106,11 @@ async function handleCoverUpload(file) {
 }
 
 async function handleSubmit() {
+  // 封面图片必填校验
+  if (!form.coverImage) {
+    showToast('请上传封面图片')
+    return
+  }
   loading.value = true
   try {
     await createMerchantApi(form)
@@ -130,6 +135,7 @@ async function handleSubmit() {
   border-top: 1px solid #ebedf0;
 }
 .upload-label { font-size: 14px; color: #646566; margin-right: 12px; }
+.required { color: #ee0a24; margin-right: 2px; }
 .upload-preview {
   padding: 0 16px 12px;
   background: #fff;

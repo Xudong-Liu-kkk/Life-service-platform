@@ -29,6 +29,9 @@ request.interceptors.response.use(
     if (res.code === 401) {
       return handle401(response.config)
     }
+    if (res.code && res.code !== 200) {
+      return Promise.reject(new Error(res.message || '请求失败'))
+    }
     return res
   },
   (error) => {

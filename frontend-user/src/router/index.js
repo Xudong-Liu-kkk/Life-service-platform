@@ -19,6 +19,8 @@ const PostDetail = () => import('../views/PostDetail.vue')
 const CouponManage = () => import('../views/CouponManage.vue')
 const UserProfile = () => import('../views/UserProfile.vue')
 const SearchResult = () => import('../views/SearchResult.vue')
+const MyFollow = () => import('../views/MyFollow.vue')
+const MyOrders = () => import('../views/MyOrders.vue')
 
 const routes = [
   { path: '/search',             name: 'SearchResult',    component: SearchResult },
@@ -34,6 +36,9 @@ const routes = [
   { path: '/my/coupons',         name: 'MyCoupons',       component: MyCoupons },
   { path: '/my/bookings',        name: 'MyBookings',      component: MyBookings },
   { path: '/my/favorites',       name: 'MyFavorites',     component: MyFavorites },
+  { path: '/my/follow',           name: 'MyFollow',        component: MyFollow },
+  { path: '/my/orders',           name: 'MyOrders',        component: MyOrders },
+  { path: '/user/:id/follow',     name: 'UserFollow',      component: MyFollow },
   { path: '/merchant/create',    name: 'MerchantCreate',  component: MerchantCreate },
   { path: '/merchant/:id/edit',  name: 'MerchantEdit',    component: MerchantEdit },
   { path: '/map-picker',         name: 'MapPicker',      component: MapPicker },

@@ -90,6 +90,17 @@ public class MerchantServiceImpl implements MerchantService {
     }
 
     @Override
+    public List<MerchantVO> listMine(Long userId) {
+        return merchantMapper.selectList(
+                        new LambdaQueryWrapper<Merchant>()
+                                .eq(Merchant::getUserId, userId)
+                                .orderByDesc(Merchant::getCreatedAt))
+                .stream()
+                .map(this::buildMerchantVO)
+                .collect(Collectors.toList());
+    }
+
+    @Override
     public MerchantVO getDetail(Long id) {
         Merchant merchant = merchantMapper.selectById(id);
         if (merchant == null) {

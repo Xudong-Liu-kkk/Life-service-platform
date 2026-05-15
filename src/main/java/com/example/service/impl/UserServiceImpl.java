@@ -162,6 +162,12 @@ public class UserServiceImpl implements UserService {
         return avatarUrl;
     }
 
+    @Override
+    public void logout(Long userId) {
+        // 清除 Redis 中的 refresh_token，使已签发的 refresh_token 失效
+        redisTokenUtil.deleteRefreshToken(userId);
+    }
+
     // ========== 内部方法 ==========
 
     /** 实体 → 视图对象 */

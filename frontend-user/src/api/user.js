@@ -31,3 +31,8 @@ export function updateProfileApi(data) {
 export function uploadAvatarApi(avatarUrl) {
   return request.post('/user/avatar', { avatarUrl })
 }
+
+/** 退出登录 */
+export function logoutApi() {
+  return request.post('/user/logout')
+}

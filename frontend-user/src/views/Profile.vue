@@ -20,7 +20,9 @@
     <van-cell-group inset style="margin-bottom:12px">
       <van-cell title="我的商家" icon="shop-o" is-link to="/my/merchants" />
       <van-cell title="我的优惠券" icon="coupon-o" is-link to="/my/coupons" />
+      <van-cell title="我的秒杀订单" icon="bill-o" is-link to="/my/orders" />
       <van-cell title="我的预约" icon="clock-o" is-link to="/my/bookings" />
+      <van-cell title="我的关注" icon="friends-o" is-link to="/my/follow" />
       <van-cell title="我的收藏" icon="star-o" is-link to="/my/favorites" />
       <van-cell title="商家入驻" icon="add-o" is-link to="/merchant/create" />
       <van-cell v-if="isAdmin" title="管理后台" icon="shield-o" is-link to="/admin" />
@@ -50,6 +52,13 @@
           保存修改
         </van-button>
       </div>
+
+      <!-- 退出登录 -->
+      <div style="margin: 8px 0 16px">
+        <van-button round block type="danger" @click="handleLogout" :loading="loggingOut">
+          退出登录
+        </van-button>
+      </div>
     </van-form>
 
     <!-- 骨架屏 -->
@@ -68,6 +77,7 @@ const userStore = useUserStore()
 const { userInfo } = userStore
 
 const loading = ref(false)
+const loggingOut = ref(false)
 const defaultAvatar = 'https://fastly.jsdelivr.net/npm/@vant/assets/cat.jpeg'
 
 // 判断是否管理员
@@ -97,6 +107,20 @@ onMounted(async () => {
     router.push('/login')
   }
 })
+
+async function handleLogout() {
+  loggingOut.value = true
+  try {
+    await userStore.logout()
+    showToast('已退出登录')
+    router.push('/login')
+  } catch {
+    // logout 内部已清除本地状态
+    router.push('/login')
+  } finally {
+    loggingOut.value = false
+  }
+}
 
 async function handleSave() {
   loading.value = true

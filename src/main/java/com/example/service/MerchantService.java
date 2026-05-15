@@ -25,6 +25,11 @@ public interface MerchantService {
     Page<MerchantVO> list(int page, int size, Long categoryId, String keyword, String sortBy);
 
     /**
+     * 当前用户创建的商家列表，包含待审核/已通过/已拒绝状态。
+     */
+    List<MerchantVO> listMine(Long userId);
+
+    /**
      * 商家详情
      */
     MerchantVO getDetail(Long id);
