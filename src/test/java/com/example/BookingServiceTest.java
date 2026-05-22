@@ -15,6 +15,7 @@ import org.springframework.test.context.DynamicPropertyRegistry;
 import org.springframework.test.context.DynamicPropertySource;
 
 import java.time.LocalDateTime;
+import java.math.BigDecimal;
 import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.*;
@@ -48,6 +49,8 @@ class BookingServiceTest {
 
         var dto = new com.example.dto.MerchantCreateDTO();
         dto.setName("预约测试店"); dto.setCategoryId(1L); dto.setAddress("测试"); dto.setPhone("010-00001111"); dto.setCoverImage("test.jpg");
+        dto.setLatitude(new BigDecimal("39.904200"));
+        dto.setLongitude(new BigDecimal("116.407400"));
         var vo = merchantService.create(dto, merchantOwnerId);
         var m = merchantMapper.selectById(vo.getId());
         m.setStatus(1);

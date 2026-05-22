@@ -17,7 +17,7 @@ public class FollowController {
 
     @Autowired private FollowService followService;
 
-    /** 关注/取消关注 */
+    /** 关注/取消关注。 */
     @PostMapping("/follow/{id}/toggle")
     public Result<Map<String, Object>> toggle(@PathVariable Long id, HttpServletRequest request) {
         Long userId = UserContext.getUserId();
@@ -25,20 +25,20 @@ public class FollowController {
         return Result.ok(Map.of("followed", followed));
     }
 
-    /** 他人主页 */
+    /** 他人主页。 */
     @GetMapping("/user/{id}/profile")
     public Result<UserProfileVO> getProfile(@PathVariable Long id, HttpServletRequest request) {
         Long currentUserId = tryGetUserId(request);
         return Result.ok(followService.getProfile(id, currentUserId));
     }
 
-    /** 关注列表 */
+    /** 关注列表。 */
     @GetMapping("/follow/following/{id}")
     public Result<List<Map<String, Object>>> getFollowing(@PathVariable Long id) {
         return Result.ok(followService.getFollowing(id));
     }
 
-    /** 粉丝列表 */
+    /** 粉丝列表。 */
     @GetMapping("/follow/followers/{id}")
     public Result<List<Map<String, Object>>> getFollowers(@PathVariable Long id) {
         return Result.ok(followService.getFollowers(id));

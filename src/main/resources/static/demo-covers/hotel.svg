@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="520" viewBox="0 0 800 520">
+  <rect width="800" height="520" fill="#eff6ff"/>
+  <rect x="190" y="102" width="420" height="318" rx="26" fill="#60a5fa"/>
+  <rect x="250" y="172" width="76" height="68" rx="8" fill="#dbeafe"/>
+  <rect x="362" y="172" width="76" height="68" rx="8" fill="#dbeafe"/>
+  <rect x="474" y="172" width="76" height="68" rx="8" fill="#dbeafe"/>
+  <rect x="348" y="292" width="104" height="128" rx="12" fill="#1e3a8a"/>
+  <text x="400" y="72" text-anchor="middle" font-family="Arial, sans-serif" font-size="42" font-weight="700" fill="#1e3a8a">HOTEL</text>
+</svg>

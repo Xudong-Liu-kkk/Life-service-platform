@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="520" viewBox="0 0 800 520">
+  <rect width="800" height="520" fill="#ecfccb"/>
+  <rect x="104" y="92" width="592" height="336" rx="34" fill="#f8fafc"/>
+  <circle cx="400" cy="288" r="118" fill="#e5e7eb" stroke="#94a3b8" stroke-width="12"/>
+  <rect x="352" y="246" width="96" height="70" rx="14" fill="#92400e"/>
+  <circle cx="302" cy="278" r="26" fill="#22c55e"/>
+  <circle cx="498" cy="302" r="26" fill="#ef4444"/>
+  <path d="M250 190v180m300-180v180" stroke="#334155" stroke-width="12" stroke-linecap="round"/>
+  <text x="400" y="145" text-anchor="middle" font-family="Arial, sans-serif" font-size="42" font-weight="700" fill="#365314">WESTERN</text>
+</svg>

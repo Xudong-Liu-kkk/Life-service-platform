@@ -66,12 +66,11 @@ onUnmounted(() => {
 
 function confirmLocation() {
   if (!selectedLat.value || !selectedLng.value) return
-  // 将经纬度通过路由参数传回上一个页面
-  router.back()
   // 用 sessionStorage 传值
   sessionStorage.setItem('mapPickerResult', JSON.stringify({
     lat: selectedLat.value, lng: selectedLng.value
   }))
+  router.back()
 }
 </script>
 

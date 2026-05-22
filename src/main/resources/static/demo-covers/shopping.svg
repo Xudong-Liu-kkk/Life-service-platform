@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="520" viewBox="0 0 800 520">
+  <rect width="800" height="520" fill="#ecfeff"/>
+  <path d="M230 202h340l-36 188H266z" fill="#22d3ee"/>
+  <path d="M310 202c0-70 180-70 180 0" fill="none" stroke="#0f766e" stroke-width="18" stroke-linecap="round"/>
+  <text x="400" y="124" text-anchor="middle" font-family="Arial, sans-serif" font-size="42" font-weight="700" fill="#0f766e">SHOPPING</text>
+</svg>

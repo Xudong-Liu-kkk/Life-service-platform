@@ -23,6 +23,14 @@ export default defineConfig({
       '/uploads': {
         target: 'http://localhost:8080',
         changeOrigin: true
+      },
+      '/demo-covers': {
+        target: 'http://localhost:8080',
+        changeOrigin: true
+      },
+      '/assets': {
+        target: 'http://localhost:8080',
+        changeOrigin: true
       }
     }
   }

@@ -98,6 +98,7 @@ public class SeckillRedisService {
                 "seckillId", String.valueOf(seckill.getId()),
                 "seckillPrice", seckill.getSeckillPrice().toString(),
                 "totalQty", String.valueOf(seckill.getTotalQty()),
+                "remainingQty", String.valueOf(seckill.getRemainingQty() == null ? seckill.getTotalQty() : seckill.getRemainingQty()),
                 "startTime", format(seckill.getStartTime()),
                 "endTime", format(seckill.getEndTime()),
                 "status", String.valueOf(seckill.getStatus())

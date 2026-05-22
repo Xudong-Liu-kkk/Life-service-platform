@@ -22,7 +22,8 @@ public class AuthInterceptor implements HandlerInterceptor {
             "/api/search/record", "/api/upload", "/api/upload/batch"
     };
 
-    @Autowired private JwtUtil jwtUtil;
+    @Autowired
+    private JwtUtil jwtUtil;
 
     @Override
     public boolean preHandle(HttpServletRequest request, HttpServletResponse response, Object handler) throws Exception {
@@ -57,7 +58,9 @@ public class AuthInterceptor implements HandlerInterceptor {
         return true;
     }
 
-    /** 尝试从请求头解析 token 并注入 UserContext，失败静默忽略 */
+    /**
+     * 尝试从请求头解析 token 并注入 UserContext，失败静默忽略
+     */
     private void trySetUserContext(HttpServletRequest request) {
         try {
             String token = extractToken(request);
@@ -86,15 +89,23 @@ public class AuthInterceptor implements HandlerInterceptor {
 
     private boolean isWhiteListed(String uri) {
         for (String path : WHITE_LIST) {
-            if (uri.startsWith(path)) return true;
+            if (uri.startsWith(path)) {
+                return true;
+            }
         }
         return false;
     }
 
-    /** 可选认证：公开 GET 接口，但如果有 token 就注入 UserContext */
+    /**
+     * 可选认证：公开 GET 接口，但如果有 token 就注入 UserContext
+     */
     private boolean isOptionalAuth(String uri, String method) {
-        if (!"GET".equalsIgnoreCase(method)) return false;
-        if ("/api/merchant/my".equals(uri) || "/api/merchant/my/".equals(uri)) return false;
+        if (!"GET".equalsIgnoreCase(method)) {
+            return false;
+        }
+        if ("/api/merchant/my".equals(uri) || "/api/merchant/my/".equals(uri)) {
+            return false;
+        }
         boolean publicCouponGet = "/api/coupon".equals(uri) || "/api/coupon/".equals(uri);
         return publicCouponGet
                 || uri.startsWith("/api/merchant")

@@ -10,7 +10,12 @@ public interface PostService {
     PostVO create(PostCreateDTO dto, Long userId);
 
     /** 笔记流（公开，分页，按 userId 过滤为某人笔记） */
-    Page<PostVO> feed(int page, int size, Long currentUserId, Long filterUserId);
+    default Page<PostVO> feed(int page, int size, Long currentUserId, Long filterUserId) {
+        return feed(page, size, currentUserId, filterUserId, null);
+    }
+
+    /** 笔记流（公开，分页，可按 userId 或关键词过滤） */
+    Page<PostVO> feed(int page, int size, Long currentUserId, Long filterUserId, String keyword);
 
     /** 笔记详情 */
     PostVO getDetail(Long id, Long userId);

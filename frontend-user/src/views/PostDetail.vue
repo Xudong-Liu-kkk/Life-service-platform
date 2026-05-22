@@ -19,7 +19,9 @@
         <div class="image-grid" v-if="imageUrls.length > 0">
           <van-image v-for="(url, i) in imageUrls" :key="i" :src="url"
             width="32%" height="120" fit="cover" radius="6" class="grid-img"
-            @click="previewImages(i)" />
+            @click="previewImages(i)">
+            <template #error><img class="grid-fallback-img" :src="postFallbackImage(post, i)" alt="笔记图片" /></template>
+          </van-image>
         </div>
 
         <van-cell v-if="post.merchantId" title="关联商家" is-link :value="post.merchantName"
@@ -40,6 +42,7 @@ import { ref, computed, onMounted } from 'vue'
 import { useRoute } from 'vue-router'
 import { showToast, ImagePreview } from 'vant'
 import request from '../api/request'
+import { parsePostImages, postFallbackImage } from '../utils/postImages'
 
 const route = useRoute()
 const post = ref({})
@@ -47,9 +50,7 @@ const loading = ref(true)
 const defaultAvatar = 'https://fastly.jsdelivr.net/npm/@vant/assets/cat.jpeg'
 
 const imageUrls = computed(() => {
-  try {
-    return JSON.parse(post.value.images || '[]')
-  } catch { return post.value.coverImage ? [post.value.coverImage] : [] }
+  return parsePostImages(post.value)
 })
 
 function previewImages(startIndex) {
@@ -85,4 +86,5 @@ async function handleLike() {
 .view-count { font-size:13px; color:#999; }
 .image-grid { display:flex; flex-wrap:wrap; gap:2%; margin:12px 0; }
 .grid-img { cursor:pointer; }
+.grid-fallback-img { width:100%; height:120px; object-fit:cover; display:block; }
 </style>

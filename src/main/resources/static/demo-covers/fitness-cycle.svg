@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="520" viewBox="0 0 800 520">
+  <rect width="800" height="520" fill="#fef2f2"/>
+  <circle cx="268" cy="344" r="76" fill="none" stroke="#ef4444" stroke-width="24"/>
+  <circle cx="532" cy="344" r="76" fill="none" stroke="#ef4444" stroke-width="24"/>
+  <path d="M268 344l90-112h82l92 112M358 232l-28 112h144l-34-112M440 232h86" stroke="#7f1d1d" stroke-width="20" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+  <text x="400" y="82" text-anchor="middle" font-family="Arial, sans-serif" font-size="36" font-weight="700" fill="#7f1d1d">CYCLING</text>
+</svg>

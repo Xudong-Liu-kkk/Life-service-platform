@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="520" viewBox="0 0 800 520">
+  <rect width="800" height="520" fill="#fff7ed"/>
+  <circle cx="400" cy="270" r="154" fill="#fed7aa"/>
+  <circle cx="400" cy="270" r="102" fill="#fb923c"/>
+  <path d="M260 420h280" stroke="#9a3412" stroke-width="18" stroke-linecap="round"/>
+  <text x="400" y="132" text-anchor="middle" font-family="Arial, sans-serif" font-size="44" font-weight="700" fill="#9a3412">FOOD</text>
+</svg>

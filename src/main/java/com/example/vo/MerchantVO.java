@@ -1,13 +1,19 @@
 package com.example.vo;
 
+import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import lombok.Builder;
 import lombok.Data;
+import lombok.NoArgsConstructor;
+import lombok.AllArgsConstructor;
 
 import java.time.LocalDateTime;
 import java.time.LocalTime;
 
 @Data
 @Builder
+@NoArgsConstructor
+@AllArgsConstructor
+@JsonIgnoreProperties(ignoreUnknown = true)
 public class MerchantVO {
 
     private Long id;
@@ -25,6 +31,7 @@ public class MerchantVO {
     private java.math.BigDecimal longitude;
     private Double avgRating;
     private Integer reviewCount;
+    private Double distanceKm;
     private Integer status;
     private LocalDateTime createdAt;
 

@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="520" viewBox="0 0 800 520">
+  <rect width="800" height="520" fill="#0f172a"/>
+  <rect x="102" y="94" width="596" height="332" rx="34" fill="#1e293b"/>
+  <rect x="188" y="178" width="424" height="194" rx="18" fill="#f8fafc"/>
+  <path d="M210 202h380v44H210z" fill="#ef4444"/>
+  <circle cx="300" cy="310" r="34" fill="#38bdf8"/>
+  <circle cx="400" cy="310" r="34" fill="#facc15"/>
+  <circle cx="500" cy="310" r="34" fill="#fb7185"/>
+  <text x="400" y="145" text-anchor="middle" font-family="Arial, sans-serif" font-size="42" font-weight="700" fill="#e2e8f0">CINEMA</text>
+</svg>

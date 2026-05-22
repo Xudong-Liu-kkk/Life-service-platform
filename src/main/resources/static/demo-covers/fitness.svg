@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="520" viewBox="0 0 800 520">
+  <rect width="800" height="520" fill="#f1f5f9"/>
+  <path d="M180 260h440" stroke="#0f172a" stroke-width="24" stroke-linecap="round"/>
+  <rect x="138" y="196" width="60" height="128" rx="14" fill="#ef4444"/>
+  <rect x="602" y="196" width="60" height="128" rx="14" fill="#ef4444"/>
+  <text x="400" y="124" text-anchor="middle" font-family="Arial, sans-serif" font-size="42" font-weight="700" fill="#0f172a">FITNESS</text>
+</svg>

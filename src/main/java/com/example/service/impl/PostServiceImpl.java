@@ -39,11 +39,15 @@ public class PostServiceImpl implements PostService {
     }
 
     @Override
-    public Page<PostVO> feed(int page, int size, Long currentUserId, Long filterUserId) {
+    public Page<PostVO> feed(int page, int size, Long currentUserId, Long filterUserId, String keyword) {
         var wrapper = new LambdaQueryWrapper<Post>()
                 .eq(Post::getStatus, 1)
                 .orderByDesc(Post::getCreatedAt);
         if (filterUserId != null) wrapper.eq(Post::getUserId, filterUserId);
+        if (keyword != null && !keyword.isBlank()) {
+            String kw = keyword.trim();
+            wrapper.and(w -> w.like(Post::getTitle, kw).or().like(Post::getContent, kw));
+        }
 
         Page<Post> postPage = postMapper.selectPage(new Page<>(page, size), wrapper);
 

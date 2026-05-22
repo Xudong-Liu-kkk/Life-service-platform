@@ -13,6 +13,9 @@ spring:
       - org.springframework.boot.autoconfigure.data.redis.RedisAutoConfiguration
       - org.springframework.boot.autoconfigure.data.redis.RedisRepositoriesAutoConfiguration
       - org.springframework.boot.autoconfigure.amqp.RabbitAutoConfiguration
+      - org.springframework.boot.autoconfigure.elasticsearch.ElasticsearchClientAutoConfiguration
+      - org.springframework.boot.autoconfigure.data.elasticsearch.ElasticsearchDataAutoConfiguration
+      - org.springframework.boot.autoconfigure.data.elasticsearch.ElasticsearchRepositoriesAutoConfiguration
 
   sql:
     init:
@@ -32,3 +35,7 @@ jwt:
   secret: TestSecretKeyForJWTTesting-MustBeAtLeast256BitsLong
   access-token-expiration: 1800000
   refresh-token-expiration: 604800000
+
+search:
+  elasticsearch:
+    enabled: false

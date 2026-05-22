@@ -1,0 +1,21 @@
+services:
+  canal-server:
+    image: canal/canal-server:v1.1.7
+    container_name: canal-server
+    restart: unless-stopped
+    ports:
+      - "11111:11111"
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    environment:
+      - TZ=Asia/Shanghai
+    volumes:
+      - ./conf/canal.properties:/home/admin/canal-server/conf/canal.properties
+      - ./conf/example/instance.properties:/home/admin/canal-server/conf/example/instance.properties
+      - ./logs:/home/admin/canal-server/logs
+    networks:
+      - life-service-net
+
+networks:
+  life-service-net:
+    driver: bridge

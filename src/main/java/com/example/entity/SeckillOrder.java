@@ -29,7 +29,7 @@ public class SeckillOrder {
     /** 秒杀价格 */
     private BigDecimal seckillPrice;
 
-    /** 状态：0=待支付, 1=已支付, 2=已取消, 3=已退款 */
+    /** 状态：0=待支付, 1=已支付, 2=已取消, 3=已退款, 4=已使用 */
     private Integer status;
 
     /** 创建时间 */

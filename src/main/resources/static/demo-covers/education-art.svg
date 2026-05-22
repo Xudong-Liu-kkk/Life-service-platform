@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="520" viewBox="0 0 800 520">
+  <rect width="800" height="520" fill="#fffbeb"/>
+  <circle cx="366" cy="266" r="132" fill="#f59e0b"/>
+  <circle cx="316" cy="222" r="26" fill="#ef4444"/>
+  <circle cx="398" cy="202" r="26" fill="#22c55e"/>
+  <circle cx="452" cy="266" r="26" fill="#3b82f6"/>
+  <circle cx="338" cy="326" r="26" fill="#fde68a"/>
+  <path d="M504 354l82 82" stroke="#92400e" stroke-width="28" stroke-linecap="round"/>
+  <text x="400" y="82" text-anchor="middle" font-family="Arial, sans-serif" font-size="36" font-weight="700" fill="#92400e">ART CLASS</text>
+</svg>

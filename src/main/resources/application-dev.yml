@@ -1,0 +1,67 @@
+# ==================== 开发环境数据库 ====================
+spring:
+  datasource:
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    url: ${DB_URL:jdbc:mysql://localhost:3306/life_service_platform?serverTimezone=Asia/Shanghai&connectionCollation=utf8mb4_general_ci}
+    username: ${DB_USERNAME:root}
+    password: ${DB_PASSWORD:}
+
+  # ==================== 开发环境 Redis ====================
+  data:
+    redis:
+      host: ${REDIS_HOST:localhost}
+      port: ${REDIS_PORT:6379}
+      database: ${REDIS_DATABASE:1}
+      password: ${REDIS_PASSWORD:}
+
+  # ==================== 开发环境 RabbitMQ ====================
+  rabbitmq:
+    host: ${RABBITMQ_HOST:localhost}
+    port: ${RABBITMQ_PORT:5672}
+    virtual-host: ${RABBITMQ_VIRTUAL_HOST:/dianping}
+    username: ${RABBITMQ_USERNAME:dianping}
+    password: ${RABBITMQ_PASSWORD:dianping}
+    listener:
+      simple:
+        prefetch: ${RABBITMQ_PREFETCH:20}
+    template:
+      delivery-mode: persistent
+
+  # ==================== 开发环境 Elasticsearch ====================
+  elasticsearch:
+    uris: ${ELASTICSEARCH_URIS:http://localhost:9200}
+
+search:
+  elasticsearch:
+    enabled: ${SEARCH_ELASTICSEARCH_ENABLED:true}
+
+app:
+  mq:
+    seckill:
+      # 秒杀下单是压测里最容易堆积的队列，只放大这个消费者，避免影响其它业务队列。
+      order-consumers: ${SECKILL_ORDER_CONSUMERS:4}
+      timeout-consumers: ${SECKILL_TIMEOUT_CONSUMERS:2}
+
+canal:
+  filter: ${CANAL_FILTER:life_service_platform\..*}
+
+sentinel:
+  app-name: ${SENTINEL_APP_NAME:life-service-platform}
+  client-ip: ${SENTINEL_CLIENT_IP:192.168.65.254}
+  dashboard-server: ${SENTINEL_DASHBOARD_SERVER:localhost:8858}
+  seckill:
+    grab-qps: ${SENTINEL_SECKILL_GRAB_QPS:2500}
+
+# ==================== 开发环境 MyBatis-Plus ====================
+mybatis-plus:
+  configuration:
+    log-impl: org.apache.ibatis.logging.stdout.StdOutImpl
+
+# ==================== 开发环境 JWT ====================
+jwt:
+  secret: ${JWT_SECRET:YourSecretKeyForJWT-MustBeAtLeast256BitsLong-ChangeInProduction}
+
+# ==================== 开发环境日志 ====================
+logging:
+  level:
+    com.example: debug

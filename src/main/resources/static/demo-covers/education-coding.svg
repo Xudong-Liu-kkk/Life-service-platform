@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="520" viewBox="0 0 800 520">
+  <rect width="800" height="520" fill="#fff7ed"/>
+  <rect x="146" y="126" width="508" height="282" rx="28" fill="#f59e0b"/>
+  <rect x="190" y="170" width="420" height="194" rx="18" fill="#451a03"/>
+  <path d="M316 238l-54 44 54 44M484 238l54 44-54 44M426 220l-52 124" stroke="#fde68a" stroke-width="18" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+  <text x="400" y="82" text-anchor="middle" font-family="Arial, sans-serif" font-size="36" font-weight="700" fill="#92400e">CODING</text>
+</svg>

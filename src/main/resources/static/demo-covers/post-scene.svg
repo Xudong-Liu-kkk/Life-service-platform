@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="520" viewBox="0 0 800 520">
+  <rect width="800" height="520" fill="#f0f9ff"/>
+  <rect x="72" y="92" width="656" height="336" rx="28" fill="#fff" stroke="#93c5fd" stroke-width="6"/>
+  <path d="M118 360l116-92 88 56 112-100 92 72 108-88 108 152" fill="none" stroke="#2563eb" stroke-width="18" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="210" cy="196" r="28" fill="#bfdbfe"/>
+  <circle cx="410" cy="170" r="42" fill="#60a5fa"/>
+  <circle cx="602" cy="214" r="30" fill="#bfdbfe"/>
+  <text x="400" y="138" text-anchor="middle" font-family="Arial, sans-serif" font-size="42" font-weight="700" fill="#1d4ed8">POST SCENE</text>
+</svg>

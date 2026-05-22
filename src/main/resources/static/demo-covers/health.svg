@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="520" viewBox="0 0 800 520">
+  <rect width="800" height="520" fill="#f0fdfa"/>
+  <rect x="320" y="132" width="160" height="256" rx="28" fill="#14b8a6"/>
+  <rect x="272" y="180" width="256" height="160" rx="28" fill="#14b8a6"/>
+  <text x="400" y="452" text-anchor="middle" font-family="Arial, sans-serif" font-size="42" font-weight="700" fill="#134e4a">HEALTH</text>
+</svg>

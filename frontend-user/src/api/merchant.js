@@ -15,6 +15,11 @@ export function getMyMerchantListApi() {
   return request.get('/merchant/my')
 }
 
+/** 获取商家经营中心数据 */
+export function getMerchantDashboardApi(id) {
+  return request.get(`/merchant/${id}/dashboard`)
+}
+
 /** 获取商家详情 */
 export function getMerchantDetailApi(id) {
   return request.get(`/merchant/${id}`)

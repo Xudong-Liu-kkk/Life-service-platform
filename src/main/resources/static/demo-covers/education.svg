@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="520" viewBox="0 0 800 520">
+  <rect width="800" height="520" fill="#fffbeb"/>
+  <path d="M400 132l260 98-260 98-260-98z" fill="#f59e0b"/>
+  <path d="M246 286v84c98 50 210 50 308 0v-84" fill="#fde68a" stroke="#92400e" stroke-width="12"/>
+  <text x="400" y="450" text-anchor="middle" font-family="Arial, sans-serif" font-size="42" font-weight="700" fill="#92400e">EDUCATION</text>
+</svg>

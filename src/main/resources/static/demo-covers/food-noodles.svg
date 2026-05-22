@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="520" viewBox="0 0 800 520">
+  <rect width="800" height="520" fill="#fef3c7"/>
+  <rect x="118" y="94" width="564" height="332" rx="36" fill="#fffef7"/>
+  <path d="M250 260h300l-38 112H288z" fill="#f97316"/>
+  <path d="M270 250c32-46 74-46 112 0s82 46 118 0" fill="none" stroke="#facc15" stroke-width="18" stroke-linecap="round"/>
+  <path d="M300 170l180 96m-126-96l180 96" stroke="#854d0e" stroke-width="12" stroke-linecap="round"/>
+  <text x="400" y="145" text-anchor="middle" font-family="Arial, sans-serif" font-size="42" font-weight="700" fill="#92400e">NOODLES</text>
+</svg>

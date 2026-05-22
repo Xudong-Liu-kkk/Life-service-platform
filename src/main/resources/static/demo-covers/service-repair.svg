@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="520" viewBox="0 0 800 520">
+  <rect width="800" height="520" fill="#f0fdf4"/>
+  <rect x="180" y="248" width="440" height="132" rx="28" fill="#86efac"/>
+  <path d="M278 220l54 54 172-172 54 54-172 172 54 54-86 34-110-110z" fill="#22c55e"/>
+  <circle cx="270" cy="344" r="28" fill="#166534"/>
+  <circle cx="530" cy="344" r="28" fill="#166534"/>
+  <text x="400" y="82" text-anchor="middle" font-family="Arial, sans-serif" font-size="36" font-weight="700" fill="#166534">REPAIR</text>
+</svg>

@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="520" viewBox="0 0 800 520">
+  <rect width="800" height="520" fill="#f0fdfa"/>
+  <rect x="190" y="138" width="420" height="270" rx="28" fill="#5eead4"/>
+  <rect x="348" y="188" width="104" height="170" rx="16" fill="#0f766e"/>
+  <rect x="316" y="220" width="168" height="64" rx="14" fill="#0f766e"/>
+  <text x="400" y="82" text-anchor="middle" font-family="Arial, sans-serif" font-size="36" font-weight="700" fill="#134e4a">CLINIC</text>
+</svg>

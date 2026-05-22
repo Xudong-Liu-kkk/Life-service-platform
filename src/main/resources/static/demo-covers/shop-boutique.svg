@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="520" viewBox="0 0 800 520">
+  <rect width="800" height="520" fill="#fdf2f8"/>
+  <rect x="104" y="92" width="592" height="336" rx="34" fill="#fff"/>
+  <path d="M400 178l98 64-30 132H332l-30-132z" fill="#ec4899"/>
+  <path d="M342 220c30 28 86 28 116 0" stroke="#831843" stroke-width="16" fill="none" stroke-linecap="round"/>
+  <text x="400" y="145" text-anchor="middle" font-family="Arial, sans-serif" font-size="42" font-weight="700" fill="#9d174d">BOUTIQUE</text>
+</svg>

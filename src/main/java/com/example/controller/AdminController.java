@@ -9,6 +9,8 @@ import com.example.entity.Category;
 import com.example.entity.Merchant;
 import com.example.mapper.CategoryMapper;
 import com.example.mapper.MerchantMapper;
+import com.example.search.MerchantSearchIndexService;
+import com.example.service.domain.MerchantSyncEventPublisher;
 import com.example.vo.MerchantVO;
 import jakarta.servlet.http.HttpServletRequest;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -18,7 +20,7 @@ import java.util.Map;
 import java.util.stream.Collectors;
 
 /**
- * 管理后台控制器——需要管理员权限（role=2）
+ * 管理后台控制器：只处理管理员审核、搜索索引重建等后台动作。
  */
 @RestController
 @RequestMapping("/api/admin")
@@ -26,8 +28,10 @@ public class AdminController {
 
     @Autowired private MerchantMapper merchantMapper;
     @Autowired private CategoryMapper categoryMapper;
+    @Autowired private MerchantSearchIndexService merchantSearchIndexService;
+    @Autowired(required = false) private MerchantSyncEventPublisher merchantSyncEventPublisher;
 
-    /** 拦截检查管理员身份 */
+    /** 拦截检查管理员身份。 */
     private void checkAdmin(HttpServletRequest request) {
         Integer role = UserContext.getRole();
         if (role == null || role != 2) {
@@ -35,7 +39,7 @@ public class AdminController {
         }
     }
 
-    /** 待审核商家列表 */
+    /** 待审核商家列表。 */
     @GetMapping("/merchants")
     public Result<Page<MerchantVO>> listPending(@RequestParam(defaultValue = "0") Integer status,
                                                 @RequestParam(defaultValue = "1") int page,
@@ -55,7 +59,7 @@ public class AdminController {
         return Result.ok(voPage);
     }
 
-    /** 审核商家（通过/拒绝） */
+    /** 审核商家（通过/拒绝），审核完成后会触发搜索索引同步。 */
     @PutMapping("/merchants/{id}")
     public Result<?> review(@PathVariable Long id, @RequestBody Map<String, Integer> body,
                             HttpServletRequest request) {
@@ -71,7 +75,19 @@ public class AdminController {
 
         merchant.setStatus(status);
         merchantMapper.updateById(merchant);
-        return Result.ok(status == 1 ? "已通过" : "已拒绝");
+        if (merchantSyncEventPublisher != null) {
+            merchantSyncEventPublisher.publishUpsert(merchant.getId());
+        }
+        // 操作文案放在 message 字段，前端 toast 统一读取 message 展示。
+        return Result.ok(status == 1 ? "已通过" : "已拒绝", null);
+    }
+
+    /** 重建商户搜索索引，用于 ES 首次接入或数据修复。 */
+    @PostMapping("/search/merchants/rebuild")
+    public Result<Integer> rebuildMerchantSearchIndex(HttpServletRequest request) {
+        checkAdmin(request);
+        int count = merchantSearchIndexService.rebuildAll();
+        return Result.ok("商户搜索索引重建完成，共同步 " + count + " 个商户", count);
     }
 
     private MerchantVO buildVO(Merchant m) {

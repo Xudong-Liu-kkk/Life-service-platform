@@ -35,6 +35,9 @@ package-lock.json
 ### Uploads ###
 uploads/
 
+### Docker runtime logs ###
+docker/**/logs/
+
 ### VS Code ###
 .vscode/
 

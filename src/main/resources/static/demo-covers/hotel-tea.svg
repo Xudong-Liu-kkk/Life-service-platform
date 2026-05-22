@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="520" viewBox="0 0 800 520">
+  <rect width="800" height="520" fill="#eff6ff"/>
+  <circle cx="400" cy="250" r="150" fill="#bfdbfe"/>
+  <path d="M284 246h190v74c0 40-32 72-72 72h-46c-40 0-72-32-72-72z" fill="#2563eb"/>
+  <path d="M474 266h42c34 0 34 74 0 74h-42" fill="none" stroke="#1e3a8a" stroke-width="22" stroke-linecap="round"/>
+  <path d="M338 164c-22 24 18 42-2 66M400 154c-22 28 18 46-2 74M462 164c-22 24 18 42-2 66" stroke="#1e3a8a" stroke-width="12" stroke-linecap="round" fill="none"/>
+  <text x="400" y="78" text-anchor="middle" font-family="Arial, sans-serif" font-size="36" font-weight="700" fill="#1e3a8a">AFTERNOON TEA</text>
+</svg>

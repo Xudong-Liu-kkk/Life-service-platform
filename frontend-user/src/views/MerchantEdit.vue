@@ -17,9 +17,9 @@
         <van-field v-model="form.openingTime" label="营业开始" type="time" />
         <van-field v-model="form.closingTime" label="营业结束" type="time" />
         <van-cell title="商家位置" is-link
-          :value="form.latitude ? form.latitude.substring(0,7) + ', ' + form.longitude.substring(0,7) : '在地图上选择'"
-          :value-style="form.latitude ? '' : 'color:#999'"
-          @click="$router.push(`/map-picker?lat=${form.latitude}&lng=${form.longitude}`)" />
+          :value="form.latitude && form.longitude ? form.latitude.substring(0,7) + ', ' + form.longitude.substring(0,7) : '在地图上选择'"
+          :value-style="form.latitude && form.longitude ? '' : 'color:#999'"
+          @click="openMapPicker" />
         <van-field v-model="form.description" label="商家简介" type="textarea" rows="3"
           maxlength="500" show-word-limit />
 
@@ -76,22 +76,25 @@ const form = reactive({
 })
 
 onMounted(async () => {
+  let restored = restoreDraft()
   try {
     const [mRes, catRes] = await Promise.all([
       getMerchantDetailApi(route.params.id),
       getCategoriesApi()
     ])
-    const m = mRes.data
-    form.name = m.name; form.categoryId = m.categoryId
-    form.address = m.address; form.phone = m.phone
-    form.openingTime = m.openingTime || ''; form.closingTime = m.closingTime || ''
-    form.description = m.description || ''; form.coverImage = m.coverImage || ''
-    form.latitude = m.latitude ? String(m.latitude) : ''
-    form.longitude = m.longitude ? String(m.longitude) : ''
-    if (m.coverImage) coverList.value = [{ url: m.coverImage }]
     categories.value = catRes.data || []
-    const cat = catRes.data.find(c => c.id === m.categoryId)
-    if (cat) selectedCategoryName.value = cat.name
+    if (!restored) {
+      const m = mRes.data
+      form.name = m.name; form.categoryId = m.categoryId
+      form.address = m.address; form.phone = m.phone
+      form.openingTime = m.openingTime || ''; form.closingTime = m.closingTime || ''
+      form.description = m.description || ''; form.coverImage = m.coverImage || ''
+      form.latitude = m.latitude ? String(m.latitude) : ''
+      form.longitude = m.longitude ? String(m.longitude) : ''
+      if (m.coverImage) coverList.value = [{ url: m.coverImage }]
+      const cat = catRes.data.find(c => c.id === m.categoryId)
+      if (cat) selectedCategoryName.value = cat.name
+    }
   } catch { showToast('加载失败') }
 
   // 读取地图选点结果
@@ -102,6 +105,43 @@ onMounted(async () => {
     sessionStorage.removeItem('mapPickerResult')
   }
 })
+
+function openMapPicker() {
+  saveDraft()
+  const query = {}
+  if (form.latitude && form.longitude) {
+    query.lat = form.latitude
+    query.lng = form.longitude
+  }
+  router.push({ path: '/map-picker', query })
+}
+
+function draftKey() {
+  return `merchantEditDraft:${route.params.id}`
+}
+
+function saveDraft() {
+  sessionStorage.setItem(draftKey(), JSON.stringify({
+    form: { ...form },
+    selectedCategoryName: selectedCategoryName.value,
+    coverList: coverList.value
+  }))
+}
+
+function restoreDraft() {
+  const saved = sessionStorage.getItem(draftKey())
+  if (!saved) return false
+  try {
+    const draft = JSON.parse(saved)
+    Object.assign(form, draft.form || {})
+    selectedCategoryName.value = draft.selectedCategoryName || ''
+    coverList.value = draft.coverList || []
+    return true
+  } catch {
+    sessionStorage.removeItem(draftKey())
+    return false
+  }
+}
 
 function selectCategory(cat) {
   form.categoryId = cat.id
@@ -120,9 +160,14 @@ async function handleCoverUpload(file) {
 }
 
 async function handleSubmit() {
+  if (!form.latitude || !form.longitude) {
+    showToast('请选择商家位置')
+    return
+  }
   loading.value = true
   try {
     await request.put(`/merchant/${route.params.id}`, form)
+    sessionStorage.removeItem(draftKey())
     showToast('修改成功')
     router.back()
   } catch (err) {

@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="520" viewBox="0 0 800 520">
+  <rect width="800" height="520" fill="#fff8f1"/>
+  <rect x="88" y="104" width="624" height="312" rx="28" fill="#fff" stroke="#fed7aa" stroke-width="6"/>
+  <path d="M160 340c66-112 138-168 240-168s174 56 240 168" fill="none" stroke="#fb923c" stroke-width="20" stroke-linecap="round"/>
+  <circle cx="260" cy="244" r="22" fill="#fdba74"/>
+  <circle cx="340" cy="212" r="18" fill="#fdba74"/>
+  <circle cx="420" cy="246" r="20" fill="#fdba74"/>
+  <circle cx="516" cy="204" r="16" fill="#fdba74"/>
+  <text x="400" y="145" text-anchor="middle" font-family="Arial, sans-serif" font-size="42" font-weight="700" fill="#9a3412">POST FOOD</text>
+</svg>

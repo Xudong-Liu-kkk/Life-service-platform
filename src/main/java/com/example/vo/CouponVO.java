@@ -19,6 +19,7 @@ public class CouponVO {
     // ========== 基础字段 ==========
     private Long id;
     private Long merchantId;
+    private String merchantName;
     private String title;
     /** 券类别：1=代金券, 2=折扣券 */
     private Integer type;
@@ -34,6 +35,13 @@ public class CouponVO {
     /** 当前用户是否已领取 */
     private Boolean claimed;
 
+    /** 用户优惠券 ID：订单选券时用于核销，普通券列表可为空 */
+    private Long userCouponId;
+    /** 用户持有券状态：0=待使用, 1=已使用；未领取时为空 */
+    private Integer userCouponStatus;
+    /** 用户实际使用时间，未使用时为空 */
+    private LocalDateTime usedAt;
+
     // ========== 秒杀券专属信息（couponType=1 时有值） ==========
 
     /** 秒杀券详情，普通券时为 null */
@@ -48,6 +56,8 @@ public class CouponVO {
         private BigDecimal seckillPrice;
         /** 库存总量 */
         private Integer totalQty;
+        /** MySQL 最终态剩余库存，压测后可直接和数据库 remaining_qty 对齐 */
+        private Integer remainingQty;
         /** 已抢数量（实时从 user_coupon 统计） */
         private Integer soldQty;
         /** 秒杀开始时间 */

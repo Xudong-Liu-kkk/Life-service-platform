@@ -18,10 +18,10 @@ if stock == nil or stock <= 0 then
     return 1
 end
 
--- 2. 重复下单校验
-if redis.call('sismember', usersKey, userId) == 1 then
-    return 2
-end
+---- 2. 重复下单校验
+--if redis.call('sismember', usersKey, userId) == 1 then
+--    return 2
+--end
 
 -- 3. 原子扣库存 + 记录用户
 redis.call('incrby', stockKey, -1)

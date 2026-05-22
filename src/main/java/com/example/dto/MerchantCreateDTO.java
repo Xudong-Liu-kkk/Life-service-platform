@@ -33,8 +33,10 @@ public class MerchantCreateDTO {
     private String coverImage;
 
     /** 纬度 */
+    @NotNull(message = "请选择商家位置")
     private java.math.BigDecimal latitude;
 
     /** 经度 */
+    @NotNull(message = "请选择商家位置")
     private java.math.BigDecimal longitude;
 }

@@ -19,8 +19,9 @@
     <!-- 功能入口 -->
     <van-cell-group inset style="margin-bottom:12px">
       <van-cell title="我的商家" icon="shop-o" is-link to="/my/merchants" />
+      <van-cell title="我的钱包" icon="balance-o" is-link to="/my/wallet" />
       <van-cell title="我的优惠券" icon="coupon-o" is-link to="/my/coupons" />
-      <van-cell title="我的秒杀订单" icon="bill-o" is-link to="/my/orders" />
+      <van-cell title="我的订单" icon="bill-o" is-link to="/my/orders" />
       <van-cell title="我的预约" icon="clock-o" is-link to="/my/bookings" />
       <van-cell title="我的关注" icon="friends-o" is-link to="/my/follow" />
       <van-cell title="我的收藏" icon="star-o" is-link to="/my/favorites" />

@@ -22,7 +22,7 @@ public class ReviewController {
     private ReviewService reviewService;
 
     /**
-     * 发表评价
+     * 发表评价，只有消费并核销后的用户才能进到服务层校验。
      */
     @PostMapping
     public Result<ReviewVO> create(@Valid @RequestBody ReviewCreateDTO dto,
@@ -33,7 +33,7 @@ public class ReviewController {
     }
 
     /**
-     * 商家评价列表（公开）
+     * 商家评价列表，公开展示给所有人。
      */
     @GetMapping
     public Result<Page<ReviewVO>> list(@RequestParam Long merchantId,
@@ -44,7 +44,7 @@ public class ReviewController {
     }
 
     /**
-     * 删除评价
+     * 删除评价，权限判断交给服务层统一处理。
      */
     @DeleteMapping("/{id}")
     public Result<?> delete(@PathVariable Long id, HttpServletRequest request) {

@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="520" viewBox="0 0 800 520">
+  <rect width="800" height="520" fill="#f0fdf4"/>
+  <rect x="250" y="116" width="300" height="326" rx="28" fill="#22c55e"/>
+  <rect x="292" y="158" width="216" height="42" rx="12" fill="#dcfce7"/>
+  <circle cx="400" cy="304" r="92" fill="#bbf7d0"/>
+  <path d="M334 304c40-34 86 34 132 0" stroke="#166534" stroke-width="16" stroke-linecap="round" fill="none"/>
+  <text x="400" y="82" text-anchor="middle" font-family="Arial, sans-serif" font-size="36" font-weight="700" fill="#166534">LAUNDRY</text>
+</svg>

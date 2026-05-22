@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="520" viewBox="0 0 800 520">
+  <rect width="800" height="520" fill="#f0fdf4"/>
+  <circle cx="400" cy="260" r="138" fill="#86efac"/>
+  <path d="M328 268l44 44 104-116" fill="none" stroke="#166534" stroke-width="24" stroke-linecap="round" stroke-linejoin="round"/>
+  <text x="400" y="116" text-anchor="middle" font-family="Arial, sans-serif" font-size="42" font-weight="700" fill="#166534">SERVICE</text>
+</svg>

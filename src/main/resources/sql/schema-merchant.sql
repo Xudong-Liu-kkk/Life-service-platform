@@ -20,6 +20,8 @@ CREATE TABLE IF NOT EXISTS `merchant` (
     `description`     TEXT          DEFAULT NULL            COMMENT '商家简介',
     `cover_image`     VARCHAR(500)  DEFAULT NULL            COMMENT '封面图片 URL',
     `images`          VARCHAR(2000) DEFAULT NULL            COMMENT '相册图片，JSON 数组',
+    `latitude`        DECIMAL(10,7) NOT NULL                COMMENT '纬度',
+    `longitude`       DECIMAL(10,7) NOT NULL                COMMENT '经度',
     `user_id`         BIGINT        NOT NULL                COMMENT '所属用户（商家身份）',
     `status`          TINYINT       NOT NULL DEFAULT 0      COMMENT '0=待审核, 1=已通过, 2=已拒绝',
     `created_at`      DATETIME      NOT NULL DEFAULT CURRENT_TIMESTAMP,

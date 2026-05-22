@@ -43,8 +43,8 @@
 
 <script setup>
 import { ref, onMounted } from 'vue'
-import { showToast } from 'vant'
 import request from '../api/request'
+import { errorToast, toast } from '../utils/toast'
 
 const activeTab = ref(0)
 const merchants = ref([])
@@ -60,7 +60,7 @@ async function loadPending() {
   try {
     const res = await request.get('/admin/merchants', { params: { status: 0, size: 50 } })
     merchants.value = res.data.records
-  } catch { showToast('加载失败') }
+  } catch (err) { errorToast(err, '加载失败') }
   finally { loading.value = refreshing.value = false }
 }
 
@@ -68,17 +68,17 @@ async function loadApproved() {
   try {
     const res = await request.get('/admin/merchants', { params: { status: 1, size: 50 } })
     approved.value = res.data.records
-  } catch { showToast('加载失败') }
+  } catch (err) { errorToast(err, '加载失败') }
   finally { refreshing2.value = false }
 }
 
 async function review(id, status) {
   try {
     const res = await request.put(`/admin/merchants/${id}`, { status })
-    showToast(res.message)
+    toast(res.message, status === 1 ? '已通过' : '已拒绝')
     loadPending()
   } catch (err) {
-    showToast(err.message || '操作失败')
+    errorToast(err, '操作失败')
   }
 }
 </script>

@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="520" viewBox="0 0 800 520">
+  <rect width="800" height="520" fill="#f0fdf4"/>
+  <rect x="84" y="96" width="632" height="328" rx="28" fill="#fff" stroke="#86efac" stroke-width="6"/>
+  <path d="M400 156c-54 0-98 44-98 98 0 90 98 150 98 150s98-60 98-150c0-54-44-98-98-98z" fill="#22c55e"/>
+  <path d="M400 198v146" stroke="#fff" stroke-width="16" stroke-linecap="round"/>
+  <path d="M346 252h108" stroke="#fff" stroke-width="16" stroke-linecap="round"/>
+  <circle cx="258" cy="324" r="22" fill="#bbf7d0"/>
+  <circle cx="542" cy="324" r="22" fill="#bbf7d0"/>
+  <text x="400" y="140" text-anchor="middle" font-family="Arial, sans-serif" font-size="42" font-weight="700" fill="#166534">POST LIFE</text>
+</svg>

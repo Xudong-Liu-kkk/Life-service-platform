@@ -7,6 +7,7 @@ import com.example.dto.SeckillOrderMessage;
 import com.example.dto.SeckillOrderTimeoutMessage;
 import com.example.entity.SeckillCoupon;
 import com.example.entity.SeckillOrder;
+import com.example.enums.OrderStatus;
 import com.example.mapper.SeckillCouponMapper;
 import com.example.mapper.SeckillOrderMapper;
 import com.rabbitmq.client.Channel;
@@ -20,6 +21,8 @@ import org.springframework.dao.DuplicateKeyException;
 import org.springframework.messaging.handler.annotation.Header;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.transaction.interceptor.TransactionAspectSupport;
+import org.springframework.transaction.support.TransactionSynchronizationManager;
 
 import java.io.IOException;
 import java.time.LocalDateTime;
@@ -52,7 +55,11 @@ public class SeckillOrderListener {
     @Autowired
     private SoldOutCache soldOutCache;
 
-    @RabbitListener(queues = SECKILL_ORDER_QUEUE, ackMode = "MANUAL")
+    @RabbitListener(
+            queues = SECKILL_ORDER_QUEUE,
+            ackMode = "MANUAL",
+            concurrency = "${app.mq.seckill.order-consumers:4}",
+            containerFactory = "rabbitListenerContainerFactory")
     @Transactional
     public void handleSeckillOrder(SeckillOrderMessage msg, Channel channel,
                                    @Header(AmqpHeaders.DELIVERY_TAG) long deliveryTag) throws IOException {
@@ -71,6 +78,18 @@ public class SeckillOrderListener {
                 return;
             }
 
+            // Redis 已经在抢购入口完成快速扣减；这里再扣 MySQL 剩余库存，作为最终一致的库存账本。
+            int stockUpdated = seckillCouponMapper.decrementRemainingQty(msg.getSeckillCouponId());
+            if (stockUpdated != 1) {
+                log.warn("秒杀订单落库前扣减 MySQL 库存失败，消息稍后重试: orderId={}, seckillCouponId={}",
+                        msg.getOrderId(), msg.getSeckillCouponId());
+                if (TransactionSynchronizationManager.isActualTransactionActive()) {
+                    TransactionAspectSupport.currentTransactionStatus().setRollbackOnly();
+                }
+                channel.basicNack(deliveryTag, false, true);
+                return;
+            }
+
             // 创建秒杀订单
             SeckillOrder order = new SeckillOrder();
             order.setId(msg.getOrderId());
@@ -78,7 +97,7 @@ public class SeckillOrderListener {
             order.setSeckillCouponId(msg.getSeckillCouponId());
             order.setUserId(msg.getUserId());
             order.setSeckillPrice(seckill.getSeckillPrice());
-            order.setStatus(0); // 待支付
+            order.setStatus(OrderStatus.PENDING.getCode());
             seckillOrderMapper.insert(order);
 
             rabbitTemplate.convertAndSend(SECKILL_EXCHANGE, SECKILL_ORDER_DELAY_ROUTING_KEY,
@@ -95,7 +114,11 @@ public class SeckillOrderListener {
         }
     }
 
-    @RabbitListener(queues = SECKILL_ORDER_TIMEOUT_QUEUE, ackMode = "MANUAL")
+    @RabbitListener(
+            queues = SECKILL_ORDER_TIMEOUT_QUEUE,
+            ackMode = "MANUAL",
+            concurrency = "${app.mq.seckill.timeout-consumers:2}",
+            containerFactory = "rabbitListenerContainerFactory")
     @Transactional
     public void handleOrderTimeout(SeckillOrderTimeoutMessage msg, Channel channel,
                                    @Header(AmqpHeaders.DELIVERY_TAG) long deliveryTag) throws IOException {
@@ -109,12 +132,14 @@ public class SeckillOrderListener {
             int updated = seckillOrderMapper.update(null,
                     new LambdaUpdateWrapper<SeckillOrder>()
                             .eq(SeckillOrder::getId, msg.getOrderId())
-                            .eq(SeckillOrder::getStatus, 0)
-                            .set(SeckillOrder::getStatus, 2));
+                            .eq(SeckillOrder::getStatus, OrderStatus.PENDING.getCode())
+                            .set(SeckillOrder::getStatus, OrderStatus.CANCELLED.getCode()));
 
             if (updated == 1) {
                 SeckillCoupon seckill = seckillCouponMapper.selectById(order.getSeckillCouponId());
                 if (seckill != null && LocalDateTime.now().isBefore(seckill.getEndTime())) {
+                    // 订单取消要同时回补 Redis 快路径库存和 MySQL 最终库存，保持两边口径一致。
+                    seckillCouponMapper.incrementRemainingQty(order.getSeckillCouponId());
                     seckillRedisService.releaseStock(order.getCouponId());
                     seckillRedisService.releaseUser(order.getCouponId(), order.getUserId());
                     soldOutCache.clear(order.getCouponId());

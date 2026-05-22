@@ -19,7 +19,7 @@ public class PostController {
 
     @Autowired private PostService postService;
 
-    /** 发表笔记 */
+    /** 发表笔记。 */
     @PostMapping
     public Result<PostVO> create(@Valid @RequestBody PostCreateDTO dto,
                                   HttpServletRequest request) {
@@ -27,25 +27,26 @@ public class PostController {
         return Result.ok("发表成功", postService.create(dto, userId));
     }
 
-    /** 笔记流（公开，可选 userId 过滤某人笔记） */
+    /** 笔记流：公开列表，可选按用户过滤。 */
     @GetMapping
     public Result<Page<PostVO>> feed(
             @RequestParam(defaultValue = "1") int page,
             @RequestParam(defaultValue = "10") int size,
             @RequestParam(required = false) Long userId,
+            @RequestParam(required = false) String keyword,
             HttpServletRequest request) {
         Long currentUserId = tryGetUserId(request);
-        return Result.ok(postService.feed(page, size, currentUserId, userId));
+        return Result.ok(postService.feed(page, size, currentUserId, userId, keyword));
     }
 
-    /** 笔记详情（公开，但传 userId 判断点赞状态） */
+    /** 笔记详情：公开返回，登录态只用于判断点赞状态。 */
     @GetMapping("/{id}")
     public Result<PostVO> getDetail(@PathVariable Long id, HttpServletRequest request) {
         Long userId = tryGetUserId(request);
         return Result.ok(postService.getDetail(id, userId));
     }
 
-    /** 我的笔记 */
+    /** 我的笔记。 */
     @GetMapping("/my")
     public Result<Page<PostVO>> listMyPosts(
             @RequestParam(defaultValue = "1") int page,
@@ -55,7 +56,7 @@ public class PostController {
         return Result.ok(postService.listMyPosts(userId, page, size));
     }
 
-    /** 点赞/取消 */
+    /** 点赞/取消。 */
     @PostMapping("/{id}/like")
     public Result<Map<String, Object>> toggleLike(@PathVariable Long id,
                                                    HttpServletRequest request) {
@@ -64,7 +65,7 @@ public class PostController {
         return Result.ok(Map.of("liked", liked));
     }
 
-    /** 删除笔记 */
+    /** 删除笔记。 */
     @DeleteMapping("/{id}")
     public Result<?> delete(@PathVariable Long id, HttpServletRequest request) {
         Long userId = UserContext.getUserId();

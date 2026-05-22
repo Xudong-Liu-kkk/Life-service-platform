@@ -22,12 +22,13 @@ CREATE TABLE IF NOT EXISTS `coupon` (
 
 -- ==================== 秒杀券表 ====================
 -- 关联 coupon 表，包含限量库存和秒杀价格，通过 coupon_id 关联普通券
--- 已抢数量通过 COUNT(user_coupon WHERE coupon_id = ?) 实时计算，不冗余存储
+-- total_qty 是活动总库存；remaining_qty 是 MySQL 最终态剩余库存，抢购入口先扣 Redis，MQ 落订单时再扣这里
 CREATE TABLE IF NOT EXISTS `seckill_coupon` (
     `id`             BIGINT        AUTO_INCREMENT PRIMARY KEY COMMENT '主键',
     `coupon_id`      BIGINT        NOT NULL                COMMENT '关联的优惠券 ID（coupon 表）',
     `seckill_price`  DECIMAL(10,2) NOT NULL                COMMENT '秒杀价格',
     `total_qty`      INT           NOT NULL                COMMENT '秒杀库存总量',
+    `remaining_qty`  INT           NOT NULL                COMMENT 'MySQL 最终态剩余库存',
     `start_time`     DATETIME      NOT NULL                COMMENT '秒杀开始时间',
     `end_time`       DATETIME      NOT NULL                COMMENT '秒杀结束时间',
     `status`         TINYINT       NOT NULL DEFAULT 2      COMMENT '0=已结束, 1=进行中, 2=未开始',

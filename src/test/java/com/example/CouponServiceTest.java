@@ -8,6 +8,7 @@ import com.example.vo.CouponVO;
 import com.example.dto.MerchantCreateDTO;
 import com.example.mapper.CategoryMapper;
 import com.example.mapper.MerchantMapper;
+import com.example.service.domain.CouponDomainService;
 import com.example.service.MerchantService;
 import com.example.dto.RegisterDTO;
 import com.example.service.UserService;
@@ -37,6 +38,7 @@ class CouponServiceTest {
     @Autowired private MerchantService merchantService;
     @Autowired private MerchantMapper merchantMapper;
     @Autowired private CategoryMapper categoryMapper;
+    @Autowired private CouponDomainService couponDomainService;
 
     @MockBean private RedisTokenUtil redisTokenUtil;
 
@@ -63,6 +65,8 @@ class CouponServiceTest {
 
         MerchantCreateDTO m = new MerchantCreateDTO();
         m.setName("优惠券测试店"); m.setCategoryId(1L); m.setAddress("测试地址"); m.setPhone("010-11112222"); m.setCoverImage("test.jpg");
+        m.setLatitude(new BigDecimal("39.904200"));
+        m.setLongitude(new BigDecimal("116.407400"));
         testMerchantId = merchantService.create(m, testUserId).getId();
         // 审核通过
         var merchant = merchantMapper.selectById(testMerchantId);
@@ -152,9 +156,37 @@ class CouponServiceTest {
         List<CouponVO> list = couponService.listMyCoupons(testUserId);
         assertEquals(2, list.size());
         list.forEach(v -> assertTrue(v.getClaimed()));
+        list.forEach(v -> assertEquals("优惠券测试店", v.getMerchantName()));
+        list.forEach(v -> assertNotNull(v.getUserCouponId()));
+        list.forEach(v -> assertEquals(0, v.getUserCouponStatus()));
     }
 
-    @Test @Order(8) @DisplayName("删除优惠券（级联删除秒杀记录）")
+    @Test @Order(8) @DisplayName("我的优惠券列表能区分待使用和已使用")
+    void testListMyCouponsWithUsedStatus() {
+        CouponVO normalCoupon = couponService.listMyCoupons(testUserId).stream()
+                .filter(v -> v.getId().equals(testCouponId))
+                .findFirst()
+                .orElseThrow();
+
+        couponDomainService.consumeCoupon(normalCoupon.getUserCouponId(), testUserId);
+
+        List<CouponVO> list = couponService.listMyCoupons(testUserId);
+        CouponVO usedCoupon = list.stream()
+                .filter(v -> v.getId().equals(testCouponId))
+                .findFirst()
+                .orElseThrow();
+        CouponVO unusedCoupon = list.stream()
+                .filter(v -> v.getId().equals(testSeckillCouponId))
+                .findFirst()
+                .orElseThrow();
+
+        assertEquals(1, usedCoupon.getUserCouponStatus());
+        assertNotNull(usedCoupon.getUsedAt());
+        assertEquals(0, unusedCoupon.getUserCouponStatus());
+        assertNull(unusedCoupon.getUsedAt());
+    }
+
+    @Test @Order(9) @DisplayName("删除优惠券（级联删除秒杀记录）")
     void testDelete() {
         couponService.delete(testCouponId, testUserId);
         couponService.delete(testSeckillCouponId, testUserId);

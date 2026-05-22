@@ -12,6 +12,58 @@ CREATE TABLE IF NOT EXISTS user (
     UNIQUE (username)
 );
 
+CREATE TABLE IF NOT EXISTS wallet (
+    id          BIGINT        AUTO_INCREMENT PRIMARY KEY,
+    user_id     BIGINT        NOT NULL,
+    balance     DECIMAL(10,2) NOT NULL DEFAULT 0.00,
+    created_at  TIMESTAMP     NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    updated_at  TIMESTAMP     NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    UNIQUE (user_id)
+);
+
+CREATE TABLE IF NOT EXISTS wallet_transaction (
+    id            BIGINT        AUTO_INCREMENT PRIMARY KEY,
+    wallet_id     BIGINT        NOT NULL,
+    user_id       BIGINT        NOT NULL,
+    type          TINYINT       NOT NULL,
+    amount        DECIMAL(10,2) NOT NULL,
+    balance_after DECIMAL(10,2) NOT NULL,
+    order_id      BIGINT        DEFAULT NULL,
+    remark        VARCHAR(200)  DEFAULT NULL,
+    created_at    TIMESTAMP     NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    updated_at    TIMESTAMP     NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE TABLE IF NOT EXISTS group_package (
+    id             BIGINT        AUTO_INCREMENT PRIMARY KEY,
+    merchant_id    BIGINT        NOT NULL,
+    title          VARCHAR(100)  NOT NULL,
+    content        TEXT          NOT NULL,
+    original_price DECIMAL(10,2) NOT NULL,
+    sale_price     DECIMAL(10,2) NOT NULL,
+    stock          INT           NOT NULL DEFAULT 0,
+    sold_count     INT           NOT NULL DEFAULT 0,
+    start_time     TIMESTAMP     NOT NULL,
+    end_time       TIMESTAMP     NOT NULL,
+    status         TINYINT       NOT NULL DEFAULT 1,
+    created_at     TIMESTAMP     NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    updated_at     TIMESTAMP     NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE TABLE IF NOT EXISTS group_package_order (
+    id              BIGINT        NOT NULL PRIMARY KEY,
+    package_id      BIGINT        NOT NULL,
+    merchant_id     BIGINT        NOT NULL,
+    user_id         BIGINT        NOT NULL,
+    user_coupon_id  BIGINT        DEFAULT NULL,
+    package_amount  DECIMAL(10,2) NOT NULL,
+    discount_amount DECIMAL(10,2) NOT NULL DEFAULT 0.00,
+    pay_amount      DECIMAL(10,2) NOT NULL,
+    status          TINYINT       NOT NULL DEFAULT 0,
+    created_at      TIMESTAMP     NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    updated_at      TIMESTAMP     NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+
 CREATE TABLE IF NOT EXISTS category (
     id          BIGINT       AUTO_INCREMENT PRIMARY KEY,
     name        VARCHAR(50)  NOT NULL,
@@ -32,8 +84,8 @@ CREATE TABLE IF NOT EXISTS merchant (
     description     TEXT         DEFAULT NULL,
     cover_image     VARCHAR(500) DEFAULT NULL,
     images          VARCHAR(2000) DEFAULT NULL,
-    latitude        DECIMAL(10,7) DEFAULT NULL,
-    longitude       DECIMAL(10,7) DEFAULT NULL,
+    latitude        DECIMAL(10,7) NOT NULL,
+    longitude       DECIMAL(10,7) NOT NULL,
     user_id         BIGINT       NOT NULL,
     status          TINYINT      NOT NULL DEFAULT 0,
     created_at      TIMESTAMP    NOT NULL DEFAULT CURRENT_TIMESTAMP,
@@ -83,6 +135,7 @@ CREATE TABLE IF NOT EXISTS seckill_coupon (
     coupon_id      BIGINT        NOT NULL,
     seckill_price  DECIMAL(10,2) NOT NULL,
     total_qty      INT           NOT NULL,
+    remaining_qty  INT           NOT NULL,
     start_time     TIMESTAMP     NOT NULL,
     end_time       TIMESTAMP     NOT NULL,
     status         TINYINT       NOT NULL DEFAULT 2,

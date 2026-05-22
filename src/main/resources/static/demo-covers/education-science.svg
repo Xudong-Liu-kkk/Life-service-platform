@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="520" viewBox="0 0 800 520">
+  <rect width="800" height="520" fill="#fff7ed"/>
+  <path d="M350 126h100v138l112 144H238l112-144z" fill="#f59e0b"/>
+  <path d="M306 346h188" stroke="#fde68a" stroke-width="28" stroke-linecap="round"/>
+  <circle cx="346" cy="394" r="18" fill="#92400e"/>
+  <circle cx="444" cy="394" r="18" fill="#92400e"/>
+  <text x="400" y="82" text-anchor="middle" font-family="Arial, sans-serif" font-size="36" font-weight="700" fill="#92400e">SCIENCE</text>
+</svg>

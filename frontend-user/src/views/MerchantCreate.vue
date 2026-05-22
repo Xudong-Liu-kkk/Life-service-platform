@@ -17,9 +17,9 @@
         <van-field v-model="form.openingTime" label="营业开始" type="time" />
         <van-field v-model="form.closingTime" label="营业结束" type="time" />
         <van-cell title="商家位置" is-link
-          :value="form.latitude ? form.latitude.substring(0,7) + ', ' + form.longitude.substring(0,7) : '在地图上选择'"
-          :value-style="form.latitude ? '' : 'color:#999'"
-          @click="$router.push('/map-picker')" />
+          :value="form.latitude && form.longitude ? form.latitude.substring(0,7) + ', ' + form.longitude.substring(0,7) : '在地图上选择'"
+          :value-style="form.latitude && form.longitude ? '' : 'color:#999'"
+          @click="openMapPicker" />
         <van-field v-model="form.description" label="商家简介" type="textarea" rows="3"
           placeholder="介绍一下你的商家..." maxlength="500" show-word-limit />
 
@@ -80,6 +80,9 @@ onMounted(async () => {
     const res = await getCategoriesApi()
     categories.value = res.data || []
   } catch { /* ignore */ }
+
+  restoreDraft()
+
   // 读取地图选点结果
   const saved = sessionStorage.getItem('mapPickerResult')
   if (saved) {
@@ -88,6 +91,37 @@ onMounted(async () => {
     sessionStorage.removeItem('mapPickerResult')
   }
 })
+
+function openMapPicker() {
+  saveDraft()
+  const query = {}
+  if (form.latitude && form.longitude) {
+    query.lat = form.latitude
+    query.lng = form.longitude
+  }
+  router.push({ path: '/map-picker', query })
+}
+
+function saveDraft() {
+  sessionStorage.setItem('merchantCreateDraft', JSON.stringify({
+    form: { ...form },
+    selectedCategoryName: selectedCategoryName.value,
+    coverList: coverList.value
+  }))
+}
+
+function restoreDraft() {
+  const saved = sessionStorage.getItem('merchantCreateDraft')
+  if (!saved) return
+  try {
+    const draft = JSON.parse(saved)
+    Object.assign(form, draft.form || {})
+    selectedCategoryName.value = draft.selectedCategoryName || ''
+    coverList.value = draft.coverList || []
+  } catch {
+    sessionStorage.removeItem('merchantCreateDraft')
+  }
+}
 
 function selectCategory(cat) {
   form.categoryId = cat.id
@@ -111,9 +145,14 @@ async function handleSubmit() {
     showToast('请上传封面图片')
     return
   }
+  if (!form.latitude || !form.longitude) {
+    showToast('请选择商家位置')
+    return
+  }
   loading.value = true
   try {
     await createMerchantApi(form)
+    sessionStorage.removeItem('merchantCreateDraft')
     showToast('入驻申请已提交')
     router.push('/my/merchants')
   } catch (err) {

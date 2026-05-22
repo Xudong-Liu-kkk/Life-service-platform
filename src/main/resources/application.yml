@@ -1,50 +1,31 @@
-# ==================== 服务器 ====================
-server:
-  port: 8080
-
-# ==================== 文件上传 ====================
-upload:
-  dir: uploads
-
-# ==================== 数据库 ====================
+# ==================== 激活环境 ====================
 spring:
+  profiles:
+    active: ${SPRING_PROFILES_ACTIVE:dev}
   web:
     resources:
       static-locations: file:uploads/, classpath:/static/
-  datasource:
-    driver-class-name: com.mysql.cj.jdbc.Driver
-    url: jdbc:mysql://localhost:3306/life_service_platform?serverTimezone=Asia/Shanghai&connectionCollation=utf8mb4_general_ci
-    username: root
-    password: 647383
-
-  # ==================== Redis ====================
-  data:
-    redis:
-      host: localhost
-      port: 6379
-      database: 1
-      # password:  # 本地开发一般不设密码
-
-  # ==================== RabbitMQ ====================
-  rabbitmq:
-    host: localhost
-    port: 5672
-    virtual-host: /dianping
-    username: dianping
-    password: dianping
-    template:
-      delivery-mode: persistent
-
-  # ==================== 文件上传 ====================
   servlet:
     multipart:
       max-file-size: 10MB
       max-request-size: 10MB
 
-# ==================== 文件上传路径 ====================
+# ==================== 服务器 ====================
+server:
+  port: 8080
+#  tomcat:
+#    threads:
+#      max: 500   # 从200调到500
+#      min-spare: 80
+#    accept-count: 600  # 排队队列长度
+#    max-connections: 10000
+
+# ==================== 文件上传 ====================
+upload:
+  dir: ${UPLOAD_DIR:uploads}
 app:
   upload:
-    dir: uploads
+    dir: ${UPLOAD_DIR:uploads}
 
 # ==================== MyBatis-Plus ====================
 mybatis-plus:
@@ -55,15 +36,31 @@ mybatis-plus:
       logic-delete-field: deleted         # 逻辑删除字段
   configuration:
     map-underscore-to-camel-case: true    # 驼峰转换
-    log-impl: org.apache.ibatis.logging.stdout.StdOutImpl  # 开发阶段打印SQL
 
 # ==================== JWT ====================
 jwt:
-  secret: YourSecretKeyForJWT-MustBeAtLeast256BitsLong-ChangeInProduction
   access-token-expiration: 1800000        # 30分钟（毫秒）
   refresh-token-expiration: 604800000     # 7天（毫秒）
 
-# ==================== 日志 ====================
-logging:
-  level:
-    com.example: debug
+# ==================== Canal ====================
+canal:
+  enabled: ${CANAL_ENABLED:true}
+  host: 127.0.0.1
+  port: 11111
+  destination: example
+  username: canal
+  password: canal
+  filter: life_service_platform\..*
+  batch-size: 100
+  idle-sleep-ms: 1000
+  reconnect-sleep-ms: 5000
+
+# ==================== Sentinel 限流 ====================
+sentinel:
+  enabled: ${SENTINEL_ENABLED:true}
+  app-name: ${SENTINEL_APP_NAME:life-service-platform}
+  client-ip: ${SENTINEL_CLIENT_IP:192.168.65.254}
+  dashboard-server: ${SENTINEL_DASHBOARD_SERVER:localhost:8858}
+  api-port: ${SENTINEL_API_PORT:8719}
+  seckill:
+    grab-qps: ${SENTINEL_SECKILL_GRAB_QPS:1000}

@@ -22,7 +22,17 @@ public interface SeckillService {
     java.util.List<com.example.vo.SeckillOrderVO> listOrders(Long userId);
 
     /**
+     * 查询商家的秒杀券购买订单。秒杀券只作为优惠券资产，不进入到店核销列表。
+     */
+    java.util.List<com.example.vo.SeckillOrderVO> listMerchantOrders(Long merchantId, Long userId);
+
+    /**
      * 模拟支付秒杀订单
      */
     String payOrder(Long orderId, Long userId);
+
+    /**
+     * 秒杀券不支持到店核销；保留方法用于兼容旧入口并返回业务错误。
+     */
+    com.example.vo.SeckillOrderVO verifyOrderByCode(String verifyCode, Long userId);
 }

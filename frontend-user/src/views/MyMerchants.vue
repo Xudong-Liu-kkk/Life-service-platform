@@ -26,8 +26,11 @@
         <template #label>
           <div>{{ item.categoryName }} · {{ item.address }}</div>
           <div class="actions" @click.stop>
+            <van-button size="mini" type="success" plain @click="$router.push(`/merchant/dashboard?merchantId=${item.id}&name=${encodeURIComponent(item.name)}`)">工作台</van-button>
             <van-button size="mini" type="primary" plain @click="goDetail(item.id)">详情</van-button>
+            <van-button size="mini" type="primary" plain @click="$router.push(`/merchant/orders?merchantId=${item.id}&name=${encodeURIComponent(item.name)}`)">订单</van-button>
             <van-button size="mini" type="warning" plain @click="$router.push(`/coupon/manage?merchantId=${item.id}`)">优惠券</van-button>
+            <van-button size="mini" type="success" plain @click="$router.push(`/package/manage?merchantId=${item.id}`)">团购套餐</van-button>
             <van-button size="mini" plain @click="$router.push(`/merchant/${item.id}/edit`)">编辑</van-button>
           </div>
         </template>

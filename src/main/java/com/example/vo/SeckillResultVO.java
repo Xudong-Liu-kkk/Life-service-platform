@@ -1,5 +1,7 @@
 package com.example.vo;
 
+import com.fasterxml.jackson.databind.annotation.JsonSerialize;
+import com.fasterxml.jackson.databind.ser.std.ToStringSerializer;
 import lombok.Builder;
 import lombok.Data;
 
@@ -22,6 +24,7 @@ public class SeckillResultVO {
     private Long couponId;
 
     /** 订单 ID（成功时返回） */
+    @JsonSerialize(using = ToStringSerializer.class)
     private Long orderId;
 
     /** 秒杀价格（成功时返回） */

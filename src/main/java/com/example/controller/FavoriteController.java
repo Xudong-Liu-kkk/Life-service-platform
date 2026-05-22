@@ -17,7 +17,7 @@ public class FavoriteController {
     @Autowired
     private FavoriteService favoriteService;
 
-    /** 切换收藏 */
+    /** 切换收藏。 */
     @PostMapping("/{merchantId}/toggle")
     public Result<Map<String, Object>> toggle(@PathVariable Long merchantId,
                                               HttpServletRequest request) {
@@ -26,14 +26,14 @@ public class FavoriteController {
         return Result.ok(Map.of("favorited", favorited));
     }
 
-    /** 我的收藏 */
+    /** 我的收藏。 */
     @GetMapping("/my")
     public Result<List<Map<String, Object>>> listMyFavorites(HttpServletRequest request) {
         Long userId = UserContext.getUserId();
         return Result.ok(favoriteService.listMyFavorites(userId));
     }
 
-    /** 检查是否已收藏 */
+    /** 检查是否已收藏。 */
     @GetMapping("/check")
     public Result<Map<String, Object>> checkFavorited(@RequestParam Long merchantId,
                                                        HttpServletRequest request) {

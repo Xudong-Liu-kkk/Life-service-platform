@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="520" viewBox="0 0 800 520">
+  <rect width="800" height="520" fill="#cffafe"/>
+  <rect x="104" y="92" width="592" height="336" rx="34" fill="#fff"/>
+  <path d="M250 356h300" stroke="#0e7490" stroke-width="20" stroke-linecap="round"/>
+  <circle cx="330" cy="286" r="64" fill="#0891b2"/>
+  <circle cx="310" cy="266" r="12" fill="#e0f2fe"/>
+  <circle cx="338" cy="252" r="12" fill="#e0f2fe"/>
+  <path d="M500 180l28 152h-76l28-152z" fill="#f43f5e"/>
+  <text x="400" y="145" text-anchor="middle" font-family="Arial, sans-serif" font-size="42" font-weight="700" fill="#155e75">BOWLING</text>
+</svg>
